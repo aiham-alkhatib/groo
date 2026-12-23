@@ -1,0 +1,230 @@
+/* The pages come alive (level c chosen
+   the same day). Platforms wear their maker's mark, companies and assets a
+   monogram, and the page takes its agent's colour: the numbers, the tiles and the chips carry it.*/
+
+/* ---- marks, monograms, state glyphs: every level ------------------------------------------------- */
+.bm { display: inline-grid; place-items: center; flex: none; line-height: 0; color: var(--bm); }
+.bm svg { fill: currentColor; display: block; }
+.bm-letter {
+  width: var(--bm-size, 16px); height: var(--bm-size, 16px); border-radius: calc(4px * var(--round));
+  background: var(--bm); color: #fff; font-size: calc(var(--bm-size, 16px) * .62); font-weight: 700; line-height: 1;
+}
+.bm-row { display: inline-flex; align-items: center; gap: 7px; }
+.bm-row.tight { gap: 5px; }
+.ct-mi-pfs, .ct-chip-pfs { display: flex; align-items: center; min-height: 18px; }
+.ct-pf, .ct-pf-b { display: inline-flex; align-items: center; gap: 7px; }
+
+.mono {
+  --mono-h: calc(h + var(--mono-step, 0) * 34);
+  width: var(--mono-size); height: var(--mono-size); flex: none;
+  display: inline-grid; place-items: center; border-radius: calc(var(--mono-size) * .3 * var(--round));
+  font-size: calc(var(--mono-size) * .36); font-weight: 600; letter-spacing: .02em; line-height: 1;
+  background: oklch(from var(--tint) .34 calc(c * .5) var(--mono-h));
+  color: oklch(from var(--tint) .9 calc(c * .55) var(--mono-h));
+}
+
+.ct-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.ct-state::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; flex: none; box-sizing: border-box;
+  border: 1.5px solid currentColor;
+}
+.ct-state-idea { color: var(--ink-3); }
+.ct-state-draft { color: var(--caution-mute); }
+.ct-state-draft::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.ct-state-ready::before { background: currentColor; }
+.ct-state-posted::before { background: currentColor; }
+
+/* where a monogram sits */
+.td-item { grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; }
+.td-item > .mono { grid-row: 1 / span 2; align-self: start; }
+.td-item > :not(.mono) { grid-column: 2; }
+.co-row { grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; }
+.co-row > .mono { grid-row: 1 / span 2; }
+.co-row b, .co-row small { grid-column: 2; }
+.co-row .co-fit { grid-column: 3; }
+.co-card-head { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.co-card-head > .mono { grid-row: 1 / span 2; }
+.co-card-head > :not(.mono) { grid-column: 2; }
+.co-card-head .co-tags { grid-column: 1 / -1; }
+.mk-tile-h { align-items: center; }
+/* on a phone the tile is narrow: the name keeps the row beside its monogram, the weight goes under it */
+@media (max-width: 600px) {
+  .mk-tile-h { flex-wrap: wrap; row-gap: 2px; }
+  .mk-tile-h .mk-w { flex-basis: 100%; margin-inline-start: 0; order: 3; }
+}
+.ct-table td:first-child { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+.ct-table td:first-child > .bm { grid-row: 1 / span 2; }
+
+/* ---- the page in its agent's colour ----
+   See-through (): the page at 70% and its cards at 55%, so the wallpaper
+   shows behind both; the page's own frost keeps the words readable. */
+/* The page follows the rail: it is
+   the rail's black, every box the neutral grey a window had, the lines neutral hairlines, and the agent's
+   colour is only ever a thin edge (the page's frame here, and the bars at the end of this file).
+   This replaces the see-through page above: the black is opaque, as the rail's is. */
+.center-page {
+  --room: rgb(var(--night));
+  --line: rgba(var(--glint), .08);
+  --surface: oklch(.195 .007 270);
+  background: linear-gradient(var(--room), var(--room)) padding-box, var(--rail-edge) border-box;
+}
+.center-page-head b { color: var(--ink); }
+
+/* a platform the post goes to is lit in its own colour */
+.ct-pf-b:not(.on) .bm { color: var(--ink-3); }
+.ct-pf-b.on {
+  color: var(--ink); border-color: color-mix(in oklch, var(--bm-raw, var(--tint)) 55%, var(--line));
+  background: color-mix(in oklch, var(--bm-raw, var(--tint)) 14%, transparent);
+}
+.ct-pf-b.on:has(.bm-x, .bm-tiktok, .bm-threads) {
+  border-color: color-mix(in oklch, var(--ink) 40%, var(--line)); background: color-mix(in oklch, var(--ink) 8%, transparent);
+}
+.ct-day.today { background: color-mix(in oklch, var(--tint) 7%, transparent); }
+
+/* numbers: the count bars under the search strip, the fit as a meter */
+.td-cell { position: relative; }
+.td-cell::after {
+  content: ''; position: absolute; inset-inline-start: 16px; bottom: 9px; height: 3px; border-radius: 2px;
+  width: calc((100% - 32px) * var(--share, 0)); background: color-mix(in oklch, var(--tint) 70%, transparent);
+}
+.td-cell { padding-bottom: 20px; }
+.td-fit, .co-row .co-fit {
+  display: inline-grid; gap: 4px; justify-items: start;
+}
+.td-fit::after, .co-row .co-fit::after {
+  content: ''; width: 56px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--tint) calc(var(--fit, 0) * 100%), color-mix(in oklch, var(--ink) 14%, transparent) 0);
+}
+.ct-pl .ch-spark polyline { stroke: var(--lead, var(--tint)); }
+.ct-pl:is(:has(.bm-x), :has(.bm-tiktok), :has(.bm-threads)) .ch-spark polyline { stroke: var(--ink-2); }
+.ct-kpi-n { font-size: 30px; }
+.mk-tile[data-tone="up"] .mk-tile-f span:first-child { color: var(--good); }
+.mk-tile[data-tone="down"] .mk-tile-f span:first-child { color: var(--bad-soft); }
+
+/* ---- colour owns the numbers, the tiles and the chips ---- */
+.bm-row .bm:not(.bm-letter), .ct-table .bm:not(.bm-letter), .ct-pl-head .bm:not(.bm-letter) {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--bm-raw); color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(var(--glint), .14);
+}
+.bm-row .bm svg, .ct-table .bm svg, .ct-pl-head .bm svg { width: 13px; height: 13px; }
+.bm-snapchat { color: #111 !important; }
+.bm-row .bm-letter { width: 24px; height: 24px; border-radius: 50%; font-size: 13px; }
+.bm-row { gap: 0; }
+.bm-row .bm + .bm { margin-inline-start: -6px; box-shadow: 0 0 0 2px var(--room, rgb(var(--night))); }
+.ct-table td:first-child { grid-template-columns: 24px minmax(0, 1fr); }
+
+.ct-chip {
+  background: color-mix(in oklch, var(--lead, var(--tint)) 16%, var(--surface));
+  border-color: color-mix(in oklch, var(--lead, var(--tint)) 30%, var(--line));
+}
+.ct-chip-pfs .bm { width: 20px !important; height: 20px !important; }
+
+.ct-kpi { padding: 14px 16px; border-radius: calc(14px * var(--round)); background: color-mix(in oklch, var(--tint) 10%, transparent); }
+.ct-kpi:first-child { background: color-mix(in oklch, var(--tint) 24%, transparent); }
+.ct-kpi:first-child .ct-kpi-n { color: oklch(from var(--tint) .92 calc(c * .5) h); }
+.ct-kpi-n { font-size: 34px; }
+
+.td-strip { border-color: transparent; }
+.td-cell { background: color-mix(in oklch, var(--tint) calc(6% + var(--share, 0) * 40%), transparent); }
+/* --night is "9, 10, 13", so was invalid and the line fell back to the text colour:
+   bright white bars between the cells (measured). The page's black parts the grey cells now. */
+.td-cell + .td-cell { border-inline-start-color: rgb(var(--night)); }
+.td-cell span, .ct-kpi-l { color: var(--ink-2); }
+.td-cell.hot b { color: oklch(from var(--tint) .9 calc(c * .6) h); }
+.td-item { border-color: transparent; background: color-mix(in oklch, var(--tint) 8%, var(--surface)); }
+
+.mk-strip { border-color: transparent; background: color-mix(in oklch, var(--tint) 12%, transparent); }
+.mk-tile { border-color: transparent; }
+.mk-tile[data-tone="up"] { background: color-mix(in oklch, var(--good) 10%, var(--surface)); }
+.mk-tile[data-tone="down"] { background: color-mix(in oklch, var(--bad-soft) 10%, var(--surface)); }
+
+.co-row.on { background: color-mix(in oklch, var(--tint) 20%, transparent); }
+.co-stage.on { box-shadow: none; }
+
+/* ---- the libraries: a face on every skill, plugin and connector -------------------------------- */
+.skill-head:has(> .connector-icon) { align-items: center; }
+
+/* ---- files: each family of file in a colour of its own ------------------------------------------ */
+.tile-face[data-kind] { --kind: var(--ink-3); }
+.tile-face[data-kind="pdf"] { --kind: oklch(.7 .16 25); }
+.tile-face[data-kind="doc"] { --kind: oklch(.7 .13 255); }
+.tile-face[data-kind="sheet"] { --kind: oklch(.72 .14 150); }
+.tile-face[data-kind="slides"] { --kind: oklch(.74 .14 55); }
+.tile-face[data-kind="text"] { --kind: var(--ink-2); }
+.tile-face[data-kind="audio"] { --kind: oklch(.72 .13 300); }
+.tile-face[data-kind="video"] { --kind: oklch(.72 .14 345); }
+.tile-face[data-kind="archive"] { --kind: oklch(.78 .12 85); }
+.tile-face[data-kind="code"] { --kind: oklch(.75 .11 195); }
+.tile-face[data-kind]:not([data-kind="other"]) {
+  background: color-mix(in oklch, var(--kind) 14%, var(--chip-fill));
+  border-color: color-mix(in oklch, var(--kind) 26%, var(--chip-line));
+}
+.tile-face[data-kind] .tile-kind { color: var(--kind); font-weight: 600; font-size: 12px; }
+
+/* ---- my profile: the three kinds, a step apart in the agent's colour ---------------------------- */
+.pf-kind {
+  border-inline-start-width: 1px;
+  border-color: color-mix(in oklch, oklch(from var(--tint) l c calc(h + var(--kind-h, 0))) 34%, transparent);
+}
+.pf-constraint { --kind-h: 0; background: color-mix(in oklch, var(--tint) 16%, var(--surface)); }
+.pf-preference { --kind-h: 34; background: color-mix(in oklch, oklch(from var(--tint) l c calc(h + 34)) 11%, var(--surface)); }
+.pf-context { --kind-h: -34; background: color-mix(in oklch, oklch(from var(--tint) l c calc(h - 34)) 9%, var(--surface)); }
+/* The words in the ink, the colour in a mark beside them (): a tinted title on a tint of the same colour, and the chip's dark text on a 22% wash, read
+   as nothing. */
+.pf-kind h3 { color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.pf-kind h3::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; flex: none;
+  background: oklch(from var(--tint) .78 c calc(h + var(--kind-h, 0))); }
+.pf-kind .pf-hint { color: var(--ink-2); }
+.pf-chip.on { background: color-mix(in oklch, var(--tint) 22%, transparent); color: var(--ink);
+  border-color: color-mix(in oklch, var(--tint) 60%, transparent); }
+
+/* ---- no washes: grey boxes, and the colour as a thin edge (see.center-page above) ----
+   Every tinted fill on the pages becomes the grey; what it meant (on screen, today, up or down) moves to
+   a 2px bar on the side or underneath, as the rail marks the conversation on screen. */
+.center-page { --edge: 2px; }
+[dir="rtl"] .center-page, .center-page [dir="rtl"] { --edge: -2px; }
+.co-strip .co-stage:not(.none) { background: var(--surface); }
+.co-stage.on, .co-strip .co-stage.on {
+  outline: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 -2px 0 var(--tint);
+}
+.co-stage.on b, .co-strip .co-stage.on b { background: none; color: var(--ink); }
+.co-row.on { background: var(--surface); box-shadow: inset var(--edge) 0 0 var(--tint); }
+.td-item, .td-cell, .mk-strip, .ct-kpi, .ct-kpi:first-child { background: var(--surface); }
+.ct-kpi:first-child { box-shadow: inset 0 2px 0 var(--tint); }
+.mk-tile[data-tone="up"] { background: var(--surface); box-shadow: inset var(--edge) 0 0 var(--good); }
+.mk-tile[data-tone="down"] { background: var(--surface); box-shadow: inset var(--edge) 0 0 var(--bad-soft); }
+.ct-chip { background: var(--surface); box-shadow: inset var(--edge) 0 0 var(--lead, var(--tint)); }
+.ct-chip:not(.on) { border-color: var(--line); }
+.ct-ev { background: var(--surface); color: var(--ink); }
+.ct-ev:hover { background: color-mix(in oklch, var(--ink) 6%, var(--surface)); }
+.ct-wk-col.today, .ct-day.today { background-color: rgba(var(--glint), .03); box-shadow: inset 0 2px 0 var(--tint); }
+.ct-grp-card .ct-li.on { background: none; }
+.ct-ideas .ct-grp-card { border-color: var(--line); background: none; }
+.ct-pf-b.on { background: none; }
+.pf-constraint, .pf-preference, .pf-context { background: var(--surface); }
+.pf-chip.on { background: var(--surface); border-color: var(--line); box-shadow: inset 0 -2px 0 var(--tint); }
+
+/* ---- Today's strip: a hand-drawn line in each box's corner ----
+   Still and faint at rest; the two that wait on them a little in the colour. Under the pointer the line lifts,
+   takes the colour and is written again, once. Nothing moves on its own. */
+.td-cell { overflow: hidden; }
+.td-cell > b, .td-cell > span { position: relative; }
+.td-art {
+  position: absolute; inset-inline-end: -4px; bottom: -6px; width: 70px; height: 70px; pointer-events: none;
+  fill: none; stroke: rgba(var(--glint), .10); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke .35s, transform .6s cubic-bezier(.2, .7, .2, 1), filter .35s;
+}
+.td-art path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.td-cell.hot .td-art { stroke: color-mix(in oklch, var(--tint) 30%, transparent); }
+.td-cell:not(.none):hover .td-art {
+  stroke: color-mix(in oklch, var(--tint) 75%, transparent); transform: translate(-4px, -4px);
+  filter: drop-shadow(0 0 5px color-mix(in oklch, var(--tint) 35%, transparent));
+}
+[dir="rtl"] .td-cell:not(.none):hover .td-art { transform: translate(4px, -4px); }
+.td-cell:not(.none):hover .td-art path { animation: td-pen 1.4s cubic-bezier(.2, .7, .2, 1); }
+@keyframes td-pen { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .td-art { transition: none; }
+  .td-cell:not(.none):hover .td-art { transform: none; }
+  .td-cell:not(.none):hover .td-art path { animation: none; }
+}

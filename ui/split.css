@@ -1,0 +1,176 @@
+/* Two or three conversations side by side -- ui/split.js.
+   Equal columns, the menu thinned to icons. The big ball and
+   the notebook on the right are put away while the panes are up; each pane has a small ball of its own. */
+
+/* ---------------------------------------------------------------- the way in: a mark beside the row */
+.split-beside {
+  width: 30px; height: 30px; flex: none; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border-radius: var(--circle); color: var(--ink-2);
+  background: linear-gradient(rgba(var(--night), .9), rgba(var(--night), .9)) padding-box,
+    linear-gradient(160deg, color-mix(in oklab, var(--tint) 60%, transparent), rgba(var(--glint), .08) 55%, color-mix(in oklab, var(--tint) 35%, transparent)) border-box;
+  border: 1px solid transparent;
+  box-shadow: 0 8px 22px -10px rgba(var(--pitch), .9), inset 0 1px 0 rgba(var(--glint), .06);
+  transition: color .2s, box-shadow .25s;
+}
+.split-beside:hover { color: var(--ink); box-shadow: 0 8px 22px -10px rgba(var(--pitch), .9), 0 0 16px -4px color-mix(in oklab, var(--tint) 55%, transparent); }
+.split-beside[aria-pressed="true"] { color: var(--tint); box-shadow: 0 0 0 1px color-mix(in oklab, var(--tint) 60%, transparent), 0 0 18px -4px color-mix(in oklab, var(--tint) 60%, transparent); }
+.split-beside:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.split-beside:disabled { opacity: .38; box-shadow: none; cursor: default; }   /* three are open */
+/* Choosing: the faces that can still join say so, the ones already open step back. */
+body.split-picking .kin { cursor: copy; }
+body.split-picking .kin:hover { background: color-mix(in oklab, var(--kin) 14%, transparent); }
+
+/* ---------------------------------------------------------------- the page around the panes */
+body.layout.split { --rail-left: 58px; }
+body.split .stage > :is(.presence, .name, .minion-field, .state-label, .doing, .reply, .way-out),
+body.split .book.rail-right,
+body.split .rail-handle,
+body.split .name-finish { display: none; }
+/* the menu, thinned to its icons. `!important` against the width layout.js writes on the element
+   (the menu can be dragged wider): while the panes are up it is icons, whatever it was dragged to. */
+body.split .rail-left { padding: 14px 8px; width: var(--rail-left) !important; }
+/* On the right, its place is the window's right edge, not the one layout.js worked out: that was for
+   the full width, so the icons stood a menu's width inside, over the second pane (theirs
+   picture of two conversations with the menu moved over). */
+body.layout.split[data-menu="right"] .rail-left { left: auto; right: var(--rail-gap, 14px); }
+/* the row over the middle of the panes, not over where the ball was */
+body.layout.split .family-row { transform: translateX(calc(-50% + (var(--rail-left) + var(--rail-gap)) / 2)); }
+body.layout.split[data-menu="right"] .family-row { transform: translateX(calc(-50% - (var(--rail-left) + var(--rail-gap)) / 2)); }
+body.layout.split.left-off .family-row { transform: translateX(-50%); }
+body.split .rail-left :is(.rail-nav-item, .rail-new) > span,
+body.split .rail-left :is(.rail-chats-head, .rail-chats, .rail-soon, .rail-user-name, .rail-user small) { display: none; }
+body.split .rail-left :is(.rail-nav-item, .rail-new) { justify-content: center; padding: 0; }
+body.split .rail-left .rail-new { margin: 10px 0 0; }
+body.split .rail-left .rail-foot { flex-direction: column; margin-top: auto; gap: 6px; }
+/* The picture alone, in the middle over the gear: with its name hidden the button was still a
+   two-column grid stretched across the foot, and the picture sat at its start. */
+body.split .rail-left .rail-user { flex: none; display: grid; grid-template-columns: auto; place-items: center; padding: 3px; }
+
+/* ---------------------------------------------------------------- the notices, beside the row
+   In the empty strip right of the row, level with it -- not on the row at the top
+   centre. split.js measures the strip (--notice-strip) and only sets `notices-beside` when a capsule
+   fits in it; `right` is the panes' own right edge, whichever side the menu is on. */
+body.split.notices-beside > .notices {
+  --_edge: var(--rail-gap, 14px);
+  top: 21px; left: auto; right: calc(var(--_edge) + var(--notice-strip) / 2);   /* its middle on the faces' */
+  transform: translateX(50%); transition: none;
+  width: min(26rem, calc(var(--notice-strip) - 2rem));
+}
+body.split.notices-beside[data-menu="right"]:not(.left-off) > .notices { --_edge: calc(var(--rail-gap, 14px) * 2 + var(--rail-left, 58px)); }
+
+/* ---------------------------------------------------------------- the panes */
+.split-panes {
+  position: fixed; z-index: 5; top: 62px; bottom: var(--rail-gap, 14px);
+  left: calc(var(--rail-gap, 14px) * 2 + var(--rail-left, 58px)); right: var(--rail-gap, 14px);
+  display: grid; grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr)); gap: 10px;
+}
+.split-panes[data-count="3"] { --count: 3; }
+.split-panes[hidden] { display: none; }
+body.left-off .split-panes { left: var(--rail-gap, 14px); }
+body[data-menu="right"] .split-panes { left: var(--rail-gap, 14px); right: calc(var(--rail-gap, 14px) * 2 + var(--rail-left, 58px)); }
+body.left-off[data-menu="right"] .split-panes { right: var(--rail-gap, 14px); }
+
+.pane {
+  position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--rail-glass, rgba(var(--night), .86)); backdrop-filter: blur(calc(16px * var(--frost, 1)));
+  border: 1px solid var(--chip-line); border-radius: calc(16px * var(--round)); overflow: hidden;
+  transition: border-color .3s, box-shadow .3s;
+}
+/* The one the voice is with: its colour on the edge and a thin line along the top. */
+.pane.voice {
+  border-color: color-mix(in oklab, var(--tint) 50%, var(--chip-line));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--tint) 22%, transparent), 0 18px 40px -26px color-mix(in oklab, var(--tint) 60%, transparent);
+}
+.pane.voice::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--tint); opacity: .8; z-index: 1; }
+
+.pane-head {
+  display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 10px 8px 12px;
+  border-bottom: 1px solid rgba(var(--glint), .06);
+}
+/* Without WebGL, and for the moment its shader takes to come up: a bead in its colour. */
+.pane-ball {
+  position: relative; width: 30px; height: 30px; flex: none; border-radius: var(--circle);
+  background: radial-gradient(circle at 36% 32%, color-mix(in oklab, var(--tint) 30%, var(--lift)), var(--tint) 45%, color-mix(in oklab, var(--tint) 35%, var(--sink)) 100%);
+  transform: scale(.42);
+}
+.pane-ball.lit { background: none; transform: none; }
+.pane-ball canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pane-name { font-weight: 500; font-size: 13.5px; color: var(--tint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane-state { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pane[data-doing="waiting"] .pane-state { color: var(--tint); }
+/* Which conversation: quieter than the name, and the first thing to give way when the
+   head is narrow -- the name and what it is doing stay. */
+.pane-title { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0; flex: 0 100 auto; max-width: 45%; }
+.pane-title[hidden] { display: none; }
+
+/* A second session: new, or an old conversation -- the panel's own menu list, under the face. */
+.menu-panel.seat-chooser { position: fixed; right: auto; top: 0; left: 0; z-index: 40; min-width: 220px; max-width: min(320px, 90vw);
+  max-height: min(360px, 60vh); overflow-y: auto; }
+.seat-chooser .menu-option { white-space: normal; }
+.seat-chooser .menu-name { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; }
+.seat-chooser .menu-name svg { flex: none; color: var(--tint); }
+/* A face's own menu (app.js faceMenu): a side conversation greys out when three are open already. */
+.face-menu .menu-option[aria-disabled="true"] { opacity: .4; cursor: default; }
+/* A flex item is as wide as its words unless told otherwise: without this the ellipsis never came and
+   a long line pushed the head, and the whole pane, off the screen. */
+.pane-name, .pane-state { min-width: 0; flex: 0 1 auto; }
+/*...and the pane's one column may be narrower than its longest line, or the head grows anyway. */
+.pane { grid-template-columns: minmax(0, 1fr); }
+.pane-shut {
+  margin-inline-start: auto; width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: calc(8px * var(--round)); background: none; color: var(--ink-3); cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.pane-shut:hover { background: rgba(var(--glint), .06); color: var(--ink-2); }
+.pane-shut:focus-visible, .pane-send:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* The notebook inside a pane is only its conversation: not docked, not sliding, no head of its own. */
+.split-panes .pane .book {
+  position: static; inset: auto; width: auto; max-width: none; min-width: 0; height: auto; min-height: 0;
+  transform: none; opacity: 1; border: 0; border-radius: 0; background: none; backdrop-filter: none; box-shadow: none;
+}
+.split-panes .pane .book-head { display: none; }
+
+.pane-say {
+  margin: 0 10px 10px; display: flex; align-items: flex-end; gap: 8px; padding: 7px 7px 7px 10px;
+  border: 1px solid rgba(var(--glint), .09); border-radius: calc(14px * var(--round)); background: rgba(var(--glint), .03);
+  transition: border-color .2s;
+}
+.pane-say:focus-within { border-color: color-mix(in oklab, var(--tint) 45%, rgba(var(--glint), .09)); }
+.pane-field {
+  flex: 1; min-width: 0; resize: none; border: 0; outline: none; background: none; padding: 3px 0;
+  color: var(--ink); font: inherit; font-size: 13.5px; line-height: 1.6; max-height: 140px;
+}
+.pane-field::placeholder { color: var(--ink-3); }
+.pane-send {
+  width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border: 0; border-radius: var(--circle); background: rgba(var(--glint), .06); color: var(--ink-2);
+  transition: background .2s, color .2s;
+}
+.pane-say.ready .pane-send { background: var(--tint); color: var(--on-tint); }
+
+/* Its row under the box: one line, right to left in every language like the composer's --
+   send on the right, the mic on the left -- and what does not fit is in (overflow.js). */
+.pane-say { flex-direction: column; align-items: stretch; gap: 4px; padding: 7px 7px 6px 10px; }
+body.layout .pane-say .pane-row { display: flex; align-items: center; gap: 2px; margin: 0; flex-wrap: nowrap; min-width: 0; direction: rtl; }
+:root[dir="ltr"] .pane-row > * { direction: ltr; }
+.pane-row > :not(.composer-spacer) { flex-shrink: 0; }
+body.layout .pane-say .pane-row .composer-btn { width: 28px; height: 28px; border-radius: calc(8px * var(--round)); }
+body.layout .pane-say .pane-row .menu-trigger { height: 28px; padding: 0 7px; font-size: 12px; white-space: nowrap; }
+body.layout .pane-say .pane-row .menu-panel { right: 0; left: auto; }
+.pane-mic[aria-disabled="true"] { opacity: .35; cursor: not-allowed; }
+.pane-mic[aria-disabled="true"]:hover { background: none; color: var(--ink-2); }
+.pane-speaker .voice-off { display: none; }
+.pane-speaker[aria-pressed="false"] { color: var(--ink-3); }
+.pane-speaker[aria-pressed="false"] .voice-waves { display: none; }
+.pane-speaker[aria-pressed="false"] .voice-off { display: inline; }
+
+/* ---------------------------------------------------------------- narrow: one under the other */
+@media (max-width: 900px) {
+  .split-panes { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(340px, 1fr); overflow-y: auto; }
+  .split-panes[data-count="3"] { --count: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane, .split-beside { transition: none; }
+}

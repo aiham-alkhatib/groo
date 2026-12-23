@@ -1,0 +1,22 @@
+# The panel's Python environment. Every version is pinned, and only what the
+# program actually imports is listed. Speech in and out goes through Google's
+# cloud APIs, so no local speech model or GPU library is needed.
+
+sounddevice==0.5.6           # microphone in, voice out
+numpy==2.5.2
+
+google-auth==2.57.0          # the one voice that speaks: Google Cloud TTS
+requests==2.34.2             # google-auth refreshes its token through this
+google-cloud-speech==2.40.0  # the ear (cloud_ear.py)
+# voice_gate.py: is a loud stretch a voice, before any of it goes to Google. WebRTC's
+# detector, MIT; a 21 KB wheel with no dependencies.
+webrtcvad-wheels==2.0.14.post1
+
+# The Agent SDK starts Claude when drivers.claude.transport is "sdk". Pinned exactly:
+# sdk_worker.py subclasses its internal transport, and tests/test_sdk_worker.py is what says a
+# new version still builds the command we ask for. It brings mcp with it.
+claude-agent-sdk==0.2.158
+
+pypdf==6.1.1                 # a PDF's text (extract.py)
+pystray==0.19.5              # the tray icon, which is the only off switch
+pillow==12.0.0               # ... and the icon it draws

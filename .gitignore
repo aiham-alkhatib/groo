@@ -1,0 +1,25 @@
+# Secrets -- never committed
+.env
+keys.json
+google-tts.json
+voice.local.json
+
+# Local state and logs
+logs/
+sessions.json
+conversations/
+snapshots/
+panel-url.txt
+usage-*.json
+*.local.sqlite
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# The desktop window's packages
+desktop/node_modules/
+
+# Local media files, never committed
+ui/media/*.local.*

@@ -1,0 +1,71 @@
+{
+  "_about": "barge.py: words said over the eye's voice, and the live conversation's end of a turn (ear.Endpoint). Flattened spellings (ear.normalise: alef without hamza, ha for ta marbuta, ya for alef maqsura, no shadda), lower case. backchannel: listening, not taking the turn -- the voice goes on. stop: pause the voice until the user says what next. continue: go on from where it paused, with no thinking. repeat: say the sentence again. repeat_all: say the whole answer again. polite: words that go around a command and change nothing. hanging: a last word that says the sentence is not over, so the ear waits longer. Phrases are matched before single words, longest first.",
+  "backchannel": [
+    "اي", "ايوا", "ايوه", "ايه", "اه", "اها", "ها", "ام", "امم", "اممم", "مم", "ممم", "هم", "همم",
+    "هممم", "هه", "تمام", "طيب", "ماشي", "اوكي", "اوك", "صح", "صحيح", "اكيد", "نعم", "زابط", "مزبوط",
+    "منيح", "حلو", "والله", "فهمت", "فاهم", "فاهمه", "عال", "ممتاز", "جميل", "بالزبط", "بالضبط",
+    "اوكيه", "زين", "عدل", "تمم", "اها اها", "مظبوط", "صحيح صحيح",
+    "yes", "yeah", "yep", "yup", "ok", "okay", "right", "sure", "cool", "nice", "alright", "mhm",
+    "mm", "hmm", "uh", "um", "huh", "aha", "exactly", "great", "good", "fine", "true"
+  ],
+  "backchannel_phrases": [
+    "got it", "i see", "uh huh", "makes sense", "كتير منيح", "اه طيب", "اي طيب", "اي والله", "اي نعم",
+    "تمام تمام", "ماشي الحال", "على راسي", "حلو كتير"
+  ],
+  "stop": [
+    "وقف", "اوقف", "وقفي", "اسكت", "اسكتي", "خلص", "بس", "لحظه", "استنى", "استني", "استنا", "هدي", "هس",
+    "ثانيه", "دقيقه", "ثواني", "انتظر", "انتظري", "لحظات", "كفايه", "يكفي", "بيكفي", "سكوت", "صبرك",
+    "stop", "wait", "enough", "pause", "shh", "hold", "quiet"
+  ],
+  "stop_phrases": [
+    "وقف شوي", "استنى شوي", "لحظه شوي", "ثانيه وحده", "دقيقه وحده", "لحظه لو سمحت", "hang on", "hold on",
+    "one sec", "one second", "just a sec", "just a second", "one moment", "wait a second", "wait a sec"
+  ],
+  "continue": [
+    "كمل", "كملي", "اكمل", "اكملي", "كفي", "كفيي", "تابع", "تابعي", "واصل", "واصلي", "استمر", "استمري",
+    "كمله", "كمليه", "كملها", "اكملها", "امشي",
+    "continue", "resume", "proceed"
+  ],
+  "continue_phrases": [
+    "يلا كمل", "يلا كملي", "كمل حكيك", "كملي حكيك", "كمل حديثك", "كمل كلامك", "كملي كلامك", "روح كمل",
+    "ماشي كمل", "طيب كمل", "اه كمل", "اي كمل", "كمل لو سمحت", "كمل من وين وقفت", "كمل من محل ما وقفت",
+    "كمل من مطرح ما وقفت", "كفي حكيك", "تابع حكيك", "ارجع كمل", "رجاع كمل",
+    "go on", "keep going", "carry on", "go ahead", "keep talking", "you can continue", "please continue"
+  ],
+  "repeat": [
+    "عيد", "عيدي", "عيده", "عيدها", "عيدلي", "عيديلي", "اعيد", "اعد", "اعيدي", "اعيدها", "كرر", "كرري", "كررها",
+    "ارجع", "ارجعي", "رجاع", "رجع", "رجعي", "رجعها", "شو", "ايش", "وش", "هاه", "نعم نعم", "عفوا", "افندم",
+    "again", "repeat", "pardon", "what", "sorry"
+  ],
+  "repeat_phrases": [
+    "ما فهمت", "مافهمت", "ما فهمت عليك", "ما فهمتك", "ما فهمتها", "مش فاهم", "مو فاهم", "مانني فاهم",
+    "ما سمعت", "ماسمعت", "ما سمعتك", "ما سمعتها", "ما وصلت", "ما وصلتني", "ما وصلني", "ما انتبهت",
+    "مره تانيه", "مره ثانيه", "كمان مره", "مره كمان", "عيد مره تانيه", "عيدها مره تانيه", "شو قلت", "شو قلتي",
+    "شو قال", "شو بتقول", "شو عم تقول", "ايش قلت", "ايش تقول", "وش قلت", "وش تقول", "عيد اخر جمله",
+    "عيد الجمله", "عيد هالجمله", "عيد الي قلته", "عيد اللي قلته", "عيد شو قلت", "اخر جمله", "ارجع لورا",
+    "رجاع لورا", "ارجع شوي", "رجاع شوي",
+    "say again", "say that again", "come again", "one more time", "what did you say", "i did not get that",
+    "i didnt get that", "didnt get that", "i missed that", "missed that", "sorry what", "can you repeat",
+    "repeat that", "repeat please", "pardon me"
+  ],
+  "repeat_all_phrases": [
+    "من الاول", "من البدايه", "من اول", "من اوله", "من اول وجديد", "عيد من الاول", "عيد من البدايه",
+    "عيد من اول", "عيد كلشي", "عيد كل شي", "عيد كل الحكي", "عيد الحكي كله", "عيد كل الكلام", "ارجع للاول",
+    "ارجع عالاول", "ارجع على الاول", "رجاع للاول", "رجاع عالاول", "من جديد", "كله من الاول",
+    "from the start", "from the beginning", "from the top", "start over", "start again", "all of it again",
+    "the whole thing again"
+  ],
+  "polite": [
+    "لو", "سمحت", "سمحتي", "فضلك", "من", "يا", "حبيبي", "حبيبتي", "يلا", "طيب", "اه", "اي", "لا",
+    "ممكن", "بليز", "رجاء", "انت", "انتي", "شوي", "please", "can", "you", "could", "just", "so", "the",
+    "okay", "ok", "no", "and"
+  ],
+  "hanging": [
+    "و", "او", "ولا", "بس", "لكن", "بعدين", "يعني", "انو", "انه", "اني", "انك", "لانو", "لانه", "لان", "مشان",
+    "عشان", "علشان", "لحتى", "حتى", "كرمال", "اللي", "الي", "يلي", "هاد", "هاي", "هيك", "ف", "فا", "في", "ب",
+    "عل", "على", "عن", "مع", "من", "لل", "ال", "كمان", "اذا", "لو", "لما", "ازا", "متل", "زي", "قبل", "بعد",
+    "اااا", "ااا", "اا", "امم", "اممم", "ممم", "ايه", "اه", "يعنى", "طب", "طيب", "هلق", "هلا", "شي",
+    "and", "or", "but", "so", "because", "that", "which", "the", "a", "an", "to", "of", "in", "on", "with",
+    "for", "if", "when", "like", "um", "uh", "erm", "hmm", "then", "also", "about"
+  ]
+}

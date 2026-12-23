@@ -1,0 +1,3594 @@
+/* Groo — the panel.
+
+   The interface says almost nothing in words. There is a face, a name, and
+   whatever the minion just said. Everything else is carried by one element:
+   the ring around the face.
+
+   The rule the whole thing is built on:
+     colour is WHO — every minion owns a hue, so you know who is talking
+                       without reading anything.
+     motion is WHAT — and the DIRECTION of the motion is the meaning:
+                       inward while it takes something in (listening),
+                       a slow fill while it works (thinking),
+                       outward while it gives something back (speaking).
+
+   Dark because this window sits open next to real work, often at night.
+*/
+
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-latin-500-normal-Cd6jVIg7.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2212;
+}
+
+:root {
+  /* Cool, and it stays cool.
+     Warming the neutrals to match the amber dust was defensible on paper and
+     wrong in the room: this window is used at night and a warm cast hurts to
+     look at. The landscape is already warm and it is the thing being
+     looked at -- the chrome around it is cooler on purpose, and the contrast
+     between them is what lets the eye rest anywhere that is not the scene. */
+  --bg: #0b0d10;
+  --surface: #111419;
+  --line: #232830;
+  --line-strong: #313842;
+
+  /* Quieter than white, and the two below it louder.
+
+     #e7eaef on #0b0d10 is about fifteen to one: correct by every contrast table and wrong in the
+     room. At night, at 15px, an almost-white on an almost-black glares -- the strokes bloom and
+     the text stops being easier to read rather than starting.
+     So the main ink comes down a step, and the two below it come UP, because the rest was not
+     clear enough. The gap narrows from both ends. */
+  --ink: #d3dae4;
+  --ink-2: #a3adba;
+  --ink-3: #8a94a2;
+
+  /* Shadows carry the background's hue rather than pure black: black over a
+     tinted dark reads as a hole instead of as depth. */
+  --shade: 6, 8, 11; /* @kind color */
+
+  /* One container, everywhere.
+     The corner had four different ideas of what a holder looks like: the
+     family a capsule, the voice a smaller capsule, the counters nothing at
+     all, the menu a dark card. The minions' container is the one they all
+     use -- so it is written once here and referred to from
+     each of them, which also means the next control added to that corner has
+     nothing to invent. */
+  /* How wide the notebook is. On the root because two elements read it: the
+     notebook sets its own width from it, and the minion row steps aside by
+     it. Declared on the notebook alone, the row inherited nothing and its
+     calc() collapsed -- the transform never applied and said nothing. */
+  --book-wide: 420px; /* @kind spacing */
+
+  --chip-fill: color-mix(in oklab, var(--surface) 55%, transparent);
+  --chip-line: color-mix(in oklab, var(--line) 70%, transparent);
+
+  /* Set per minion from minions.json. Amber is the fallback, never the brand. */
+  --tint: #e2a03f;
+
+  --disc: 168px; /* @kind spacing */
+
+  /* Strong curves. The built-in easings are too soft to read as intentional. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* @kind other */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* @kind other */
+
+  /* Theme tokens.
+     Every colour, corner and pane of glass a look may want to change goes
+     through one of these, each holding exactly the value it replaced -- so
+     with nothing overridden the panel is pixel-for-pixel what it was. A look
+     (ui/looks/<id>.css) overrides them; its own mechanics come on top.
+     Triplets are used as rgba(var(--x), alpha). */
+  --glint: 255, 255, 255; /* @kind color */
+  --pitch: 0, 0, 0; /* @kind color */
+  --night: 8, 9, 12; /* @kind color */
+  --dusk: 14, 16, 20; /* @kind color */
+  --veil: 3, 4, 6; /* @kind color */
+  --veil-2: 4, 5, 7; /* @kind color */
+  --warn: #f5b544;
+  --caution: #e2a03f;
+  --caution-mute: #d9b36a;
+  --ask: #f2c14e;
+  --bad-soft: #f08a8a;
+  --bad: #ff6b6b;
+  --bad-hot: #ff5252;
+  --brand-claude: #d97757;     /* Claude's own mark colour, on the accounts rows only */
+  --bad-deep: #e05c5c;
+  --good: #3ecf8e;
+  --good-soft: #7fe0b0;
+  --good-mute: #8fcf9a;
+  --on-tint: #0b0c0f;
+  --on-tint-alt: #0b0f14;
+  --sky-rest: #12161c;
+  --well: #15181d;
+  --meter-base: #6b7382;
+  --knob: #fff;
+  --lift: white; /* @kind color */
+  --sink: black; /* @kind color */
+
+  /* Corners: every radius is calc(<its size> * var(--round)); 0 squares the
+     whole panel. Pills and circles are shapes, not roundness, so they have
+     their own. Glass: every backdrop blur is scaled by --frost. */
+  --round: 1; /* @kind other */
+  --pill: 999px; /* @kind radius */
+  --circle: 50%; /* @kind radius */
+  --frost: 1; /* @kind other */
+
+  --font: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(120% 90% at 50% 8%, var(--sky, #12161c) 0%, var(--ground-bg, var(--bg)) 62%);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  justify-items: center;
+  align-content: center;
+  gap: 1.75rem;
+  padding: 3rem 1.5rem 2.25rem;
+  position: relative;
+}
+
+/* ---- presence --------------------------------------------------------- */
+
+.presence {
+  position: relative;
+  width: var(--disc);
+  height: var(--disc);
+  display: grid;
+  place-items: center;
+  align-self: end;
+}
+
+.disc {
+  position: relative;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: var(--circle);
+  border: 1px solid color-mix(in oklab, var(--tint) 34%, var(--line));
+  background:
+    radial-gradient(88% 88% at 50% 22%,
+      color-mix(in oklab, var(--tint) 13%, var(--surface)) 0%,
+      var(--surface) 74%);
+  box-shadow:
+    0 26px 60px -34px rgba(var(--shade), 0.95),
+    0 0 0 1px rgba(var(--glint), 0.02) inset;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform 220ms var(--ease-out),
+    border-color 400ms ease,
+    box-shadow 400ms ease;
+}
+
+.disc:active { transform: scale(0.97); }
+
+.disc:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--tint) 70%, var(--lift));
+  outline-offset: 6px;
+}
+
+/* ---- the charge (thinking) -------------------------------------------- */
+
+.charge {
+  position: absolute;
+  inset: -13px;
+  width: calc(var(--disc) + 26px);
+  height: calc(var(--disc) + 26px);
+  transform: rotate(-90deg);          /* start the fill at the top */
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+.charge circle {
+  fill: none;
+  stroke-width: 1.5;
+  /* r=55 in a 120 box: the ring is drawn in viewBox units, so it scales. */
+  stroke-dasharray: 345.6;
+}
+
+.charge-track { stroke: var(--line); opacity: 0.55; }
+
+.charge-fill {
+  stroke: var(--tint);
+  stroke-linecap: round;
+  stroke-dashoffset: 345.6;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--tint) 55%, transparent));
+}
+
+/* ---- the particle field ------------------------------------------------ */
+
+/* The field is the room, not a badge behind a button: the landscape needs the
+   whole window, and the sphere is drawn into a square inside it. */
+.field-host {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.field-host canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Everything readable stays above the field. Named one by one on purpose:
+   a blanket rule here also forced `position: relative` onto the pinned tools
+   column and dropped it into the layout flow. */
+.stage.webgl > .presence,
+.stage.webgl > .name,
+.stage.webgl > .reply,
+.stage.webgl > .doing,
+.stage.webgl > .ask,
+.stage.webgl > .say { position: relative; z-index: 1; }
+
+/* Grain is the worst thing to read on: it breaks a letter's edge at exactly the
+   scale the eye uses to tell letters apart. Three cheap layers instead of a
+   panel, so the landscape stays visible through the words:
+   the scrim below, a dark halo tight around the glyphs, and the weight bump. */
+.stage.webgl > .name,
+.stage.webgl > .reply,
+.stage.webgl > .doing {
+  text-shadow:
+    0 0 2px var(--bg),
+    0 1px 10px color-mix(in oklab, var(--bg) 92%, transparent),
+    0 0 24px color-mix(in oklab, var(--bg) 78%, transparent);
+}
+
+/* While the landscape is up, the words sit on lit rock. A scrim under the
+   content keeps them readable without dimming the view they sit on. */
+.stage.webgl::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 46% at 50% 62%,
+    color-mix(in oklab, var(--bg) 78%, transparent) 0%,
+    transparent 78%);
+  /* It used to appear only while speaking, back when the landscape only
+     appeared then. The range is up in every state now, so the words need it in
+     every state -- lighter when the scene is calm, full while it moves. */
+  opacity: 0.62;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.stage.webgl[data-state="speaking"]::before { opacity: 1; }
+
+/* Nothing flat is drawn until the scene has answered.
+
+   The disc, the waves and the charge ring are the *first* design of this
+   panel -- a bordered circle you pressed to talk, before the sphere existed.
+   They are still the fallback for a machine with no WebGL, and they were
+   still what the browser painted for the first few hundred milliseconds of
+   every launch: the page renders, then the module runs, then the canvas
+   comes up and `.webgl` finally hides them. So that circle flashed in the
+   middle of the screen on every open.
+
+   So the flat skin now waits to be asked for. `.webgl` says the scene took
+   over; `.flat` says it could not. Until one of them lands there is nothing
+   to see, which is the honest state: the panel does not yet know what it is
+   drawing. Visibility rather than display, so the disc is still a button the
+   whole time and a press during the first frames is not swallowed. */
+.stage:not(.webgl):not(.flat) .disc,
+.stage:not(.webgl):not(.flat) .waves,
+.stage:not(.webgl):not(.flat) .charge { visibility: hidden; }
+
+/* With the field mounted, the flat rings would only muddy it. */
+.stage.webgl .waves,
+.stage.webgl .charge { display: none; }
+
+/* With the field mounted there is nothing to draw here: the sphere is the
+   minion. The button is the place you click, and nothing else.
+
+   The [data-state] in the selector is not decoration: the state rules further
+   down give the disc a lit border, and at equal weight the later rule wins —
+   so clicking used to draw a ring around the sphere. This outweighs them. */
+.stage.webgl[data-state] .disc,
+.stage.webgl[data-state] .disc:hover {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  /* No transition either: there is nothing here to fade, and a fading border
+     is a ring flashing on screen for four hundred milliseconds. */
+  transition: none;
+}
+
+/* Centred on the window and large: the sphere is the whole picture, so it sits
+   in the middle of it rather than in a row above the text. */
+.stage.webgl .disc {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 78vmin;
+  height: 78vmin;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.stage.webgl .disc:active { transform: translate(-50%, -50%) scale(0.99); }
+
+/* No ring when it is pressed.
+
+   The focus outline is a sensible marker on a button. This "button" is 78vmin
+   wide and centred on the window, so the outline was not marking a control --
+   it was a two-pixel circle drawn around the sphere, the last thing left over
+   from the flat design this replaced. Space works from anywhere on the page,
+   so the keyboard still reaches it without the ring. */
+.stage.webgl .disc:focus-visible { outline: none; }
+.stage.webgl .presence { height: 0; }
+
+/* ---- waves (listening / speaking) ------------------------------------- */
+
+.waves {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.wave {
+  position: absolute;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: var(--circle);
+  border: 1px solid var(--tint);
+  opacity: 0;
+  transform: scale(1);
+}
+
+/* ---- states ----------------------------------------------------------- */
+
+/* Half speed, all of it.
+
+   Every loop from here to the end of the boot section was doubled in one
+   edit, and doubled rather than re-tuned on purpose: these numbers already sit
+   in ratios that were argued over one at a time -- three rings a third of a
+   cycle apart, a row that lands with the corners it sits in -- and multiplying
+   them all by the same number is the only change that slows the panel without
+   quietly redesigning it. ui/scene.js took the same halving on its clock, so
+   the picture and the chrome are still on one pace.
+
+   Not doubled, and not an oversight: everything that answers a pointer. A
+   hover that takes 440ms is not a slower interface, it is a broken one. */
+
+/* idle — a breath you notice only if you look for it. */
+.stage[data-state="idle"] .disc { animation: breathe 13s var(--ease-in-out) infinite; }
+
+/* listening — rings gather inward: the minion is taking something in. */
+.stage[data-state="listening"] .wave {
+  animation: gather 5.4s var(--ease-out) infinite;
+}
+.stage[data-state="listening"] .wave:nth-child(2) { animation-delay: 1.8s; }
+.stage[data-state="listening"] .wave:nth-child(3) { animation-delay: 3.6s; }
+.stage[data-state="listening"] .disc {
+  border-color: color-mix(in oklab, var(--tint) 62%, var(--line));
+}
+
+/* thinking — the slow charge. Linear on purpose: a patient fill reads as work
+   in progress, while an eased one reads as an animation about to finish. */
+.stage[data-state="thinking"] .charge { opacity: 1; }
+.stage[data-state="thinking"] .charge-fill { animation: charge 14s linear infinite; }
+
+/* speaking — waves push outward: the minion is giving something back. */
+.stage[data-state="speaking"] .wave {
+  animation: emit 3.8s var(--ease-out) infinite;
+}
+.stage[data-state="speaking"] .wave:nth-child(2) { animation-delay: 1.26s; }
+.stage[data-state="speaking"] .wave:nth-child(3) { animation-delay: 2.52s; }
+.stage[data-state="speaking"] .disc {
+  animation: breathe 4.8s var(--ease-in-out) infinite;
+  border-color: color-mix(in oklab, var(--tint) 72%, var(--line));
+  box-shadow:
+    0 26px 60px -34px rgba(var(--shade), 0.95),
+    0 0 34px -12px color-mix(in oklab, var(--tint) 60%, transparent);
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.025); }
+}
+
+@keyframes gather {
+  0%   { transform: scale(1.75); opacity: 0; }
+  35%  { opacity: 0.45; }
+  100% { transform: scale(1);    opacity: 0; }
+}
+
+@keyframes emit {
+  0%   { transform: scale(1);    opacity: 0.5; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+@keyframes charge {
+  0%   { stroke-dashoffset: 345.6; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* ---- name, reply ------------------------------------------------------ */
+
+.name {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: 0;                 /* Arabic letters join — never track them */
+  color: var(--ink);
+}
+
+.reply {
+  margin: 0;
+  max-width: 34rem;
+  min-height: 3.4rem;
+  text-align: center;
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+}
+
+.reply.in { opacity: 1; transform: translateY(0); }
+.reply.err { color: var(--bad-soft); }
+/* Your own words, echoed back so you can see it heard you right. */
+.reply.mine { color: var(--ink-3); }
+/* The face is a control now, so it says so on hover. */
+@media (hover: hover) and (pointer: fine) {
+  .disc:hover { border-color: color-mix(in oklab, var(--tint) 55%, var(--line)); }
+}
+
+/* ---- the family ------------------------------------------------------- */
+
+/* A column down the left edge, out of the layout flow entirely: the family is
+   a place you go to, not a row the content has to make room for. Physical
+   `left`, not a logical property -- the page runs right to left, so the
+   logical start is the right edge, which is where the tools already live. */
+/* The switcher and the button that opens what it switches.
+   The notebook button moved here from the tools corner: the
+   panel always opened directly under this row, and its button was on the far
+   side of the screen from it. Outside the capsule rather than inside, because
+   the capsule holds minions and the button is not one. */
+.family-row {
+  position: fixed;
+  /* Physical `left`, like the tools column uses physical `right`: the page is
+     RTL, so the logical start is the right edge — and this means the corner a person
+     can point at. Top left, across, opposite the tools. */
+  left: 1.1rem;
+  top: 1.25rem;
+  /* Above the notebook (6). The card that names a minion is positioned inside
+     the row below, so it is trapped in this stacking context however high its
+     own z-index goes -- it was coming out behind the page. Safe now that the
+     notebook starts below the row instead of across it. */
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.family {
+  /* Still the containing block for the card that names a minion, so that card
+     lands exactly where it did before the row gained a neighbour. */
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  gap: 0.35rem;
+  /* Curved, because everything it sits on is curved.
+     A hairline rule under the row was tried and it fought the picture: the
+     scene is a sphere in a valley, there is not a straight edge anywhere in
+     it, and a horizontal rule cutting across that reads as damage. The geometry
+     of the chrome follows the geometry of the thing it is drawn over. */
+  padding: 0.4rem 0.3rem;
+  border-radius: var(--pill);
+  /* Flat here, and grained everywhere else.
+     The other surfaces gain from a texture made of points; this one is holding
+     seven marks that are already made of points, and a grain behind them turns
+     the row into noise. The rule is the material, not the pattern -- and where
+     the contents already are the material, the container stops repeating it. */
+  background: var(--chip-fill);
+  border: 1px solid var(--chip-line);
+}
+
+.kin {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  /* Round. The marks inside are drawn on a square grid, which was the argument
+     for a square button, and it lost to a better one: the sphere is round, the
+     dunes are round, and a row of soft-cornered squares underneath them looks
+     like a different program's toolbar. */
+  border-radius: var(--circle);
+  border: 1px solid transparent;
+  background: none;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  /* Grey, all of them, until you point at one, and the row is
+     better for it: eight hues side by side in a corner of a picture that is
+     already one colour was eight small claims on the eye, none of them the
+     thing being looked at. Grey, the row is a row; under the pointer, the
+     one face you are asking about is the only colour in it.
+     `filter` rather than eight rewritten values -- it takes the mark, the
+     ring, the fill and the glow together, so nothing can be left behind
+     still wearing its hue. */
+  opacity: 0.5;
+  filter: grayscale(1);
+  transition: opacity 220ms var(--ease-out), filter 220ms var(--ease-out),
+              border-color 220ms ease, transform 160ms var(--ease-out);
+}
+
+/* Pointing at a face brings it forward.
+   The row is a line of dimmed circles and the only question it has to answer
+   is which one you are about to pick, so that is the only thing the movement
+   says: this one, the one under your hand. Scale and opacity only -- both run
+   on the compositor, and the scene behind is already using the card. */
+@media (hover: hover) and (pointer: fine) {
+  .kin:hover {
+    opacity: 1;
+    filter: none;
+    transform: scale(1.22) translateY(-1px);
+    border-color: color-mix(in oklab, var(--kin) 45%, transparent);
+  }
+  /* The others step back while one is forward. Without this the row just gets
+     bigger in one place; with it, the row is pointing. */
+  .family:hover .kin:not(:hover):not([aria-current="true"]) { opacity: 0.25; }
+}
+
+/* The mark: sized here rather than in the svg, so one number moves them all. */
+.kin svg { width: 21px; height: 21px; display: block; color: var(--kin); }
+
+.kin:active { transform: scale(1.06); }
+.kin:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* The one you are talking to, in its own colour.
+
+   Greying it with the rest of the row is too literal. The row going quiet is the point; the one
+   face you are actually talking to going quiet with it is not. It is the
+   only thing in that corner that answers "who am I speaking to", and the
+   answer is a colour. */
+.kin[aria-current="true"] {
+  opacity: 1;
+  filter: none;
+  border-color: color-mix(in oklab, var(--kin) 60%, var(--line));
+  background: color-mix(in oklab, var(--kin) 12%, transparent);
+  /* A held breath, not a pulse: the current minion is a state, and a state
+     that blinks reads as an alert.
+     Eighteen seconds, and that number is not a taste: the sphere breathes
+     on `sin(uTime * 0.7)`, a period of 8.98s -- and the scene's clock now runs
+     at half pace, so what the eye sees is 17.96s. A guessed 4.5 is wrong: two things breathing at unrelated rates in one
+     window is what makes an interface feel bolted onto a picture. This one is
+     still measured off the ball.
+     Both animations named, because one `animation` declaration replaces the
+     other -- and the selected face has to arrive with the rest of the row
+     before it starts breathing.
+     In steps, twenty a second (180 per half), not every frame: a box-shadow cannot be moved by the
+     compositor, so each frame repaints the face and the glass under it -- on a 300 Hz screen, 300
+     times a second, for a 4px ring that changes by a hair. Measured on the live panel:
+     GPU ~12-17% -> ~3%, the page ~5% -> ~2.5%. */
+  animation: kin-arrive 700ms var(--ease-out) backwards,
+             kin-alive 18s steps(180) infinite;
+  animation-delay: calc(var(--rank, 0) * 80ms),
+                   calc(var(--rank, 0) * 80ms + 700ms);
+}
+
+/* The same drift the ground has, on the same clock.
+   The dunes slide right to left; so does a slow lift in brightness across the
+   row, one face after the next. Nothing new is drawn -- the marks that were
+   already there are put on the window's one period, so the corner belongs to
+   the scene instead of sitting on top of it.
+   Negative delays: the wave is already in progress when the row appears,
+   which is what a drift is. It runs on the mark, not the button, because the
+   button's transform is spoken for.
+
+   WHY ONLY THREE OF THEM WERE MOVING
+
+   Two faults, and the timing function is the bad one. `ease-in-out` applies
+   BETWEEN EVERY PAIR of keyframes, not across the loop -- so with stops at 0,
+   50 and 100 the opacity comes to a full stop three times a cycle and crawls
+   for a good part of each half. Spread the row across that curve with a
+   per-face delay and, at any instant, most of the faces are sitting in one of
+   those flat spots. Measured on the live row before the fix: ranks 0-2 were
+   within 0.03 of the bottom of the swing and 6-7 within 0.03 of the top, and
+   the three in between held all of the visible movement. Nothing was
+   unwired -- it was all eight of them, at speeds that ran down to zero.
+
+   So: linear, which is what a travelling wave is. Every face moves at the same
+   rate and the delay alone decides where in the wave it sits. The keyframes
+   are a cosine sampled at the quarters rather than a triangle, so the turns
+   stay rounded and the slowest a face ever goes is about half the fastest
+   instead of nothing.
+
+   And the stagger is now the period over the number of faces (18s / 8), so the
+   row holds exactly one wave: neighbours are always one step apart and the
+   crest travels the row end to end instead of wrapping onto itself. */
+.kin svg {
+  animation: dust-drift 18s linear infinite;
+  animation-delay: calc(var(--rank, 0) * -2.25s);
+}
+
+@keyframes dust-drift {
+  0%   { opacity: 1; }
+  25%  { opacity: 0.935; }
+  50%  { opacity: 0.78; }
+  75%  { opacity: 0.935; }
+  100% { opacity: 1; }
+}
+
+@keyframes kin-alive {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--kin) 26%, transparent); }
+  50%      { box-shadow: 0 0 0 4px color-mix(in oklab, var(--kin) 0%, transparent); }
+}
+
+/* Arriving. Each face a beat after the one before it, once, on the first draw:
+   the row assembles instead of appearing, which is the only moment there is
+   anything to say about the family as a whole. */
+.kin {
+  /* `backwards`, not `both`. A filled animation keeps ownership of `transform`
+     after it ends, and hover is a transition on that same property -- with
+     `both` the row arrives correctly and then refuses to grow under the
+     pointer for the rest of the session. `backwards` holds the start state
+     before it runs and lets go afterwards. */
+  /* 1400 and 160, to the same clock as the rest of the opening.
+
+     These two numbers were the last thing in the arrival still running at the
+     old pace. Everything around them was shortened twice -- once so the opening
+     would stop making people wait, and again when it was cut in
+     half with the back end kept -- and the row was left behind, so the faces
+     were still assembling after the sphere had finished forming.
+
+     Eight faces at 160ms land the last one 1120ms in and finished at 2520ms,
+     alongside the corners it sits in (640 + 1900) rather than ahead of or
+     behind them. (All of it halved with the opening -- 80ms steps over
+     700ms, finishing at 1260ms beside corners at 320 + 950.) The chrome has been slowed three times since
+     the scene was cut in half: quick suited the ball and made everything
+     around it feel snatched. The last of the three was the whole panel at
+     once -- see the note above the states.
+
+     One thing they cannot be aligned to, and it is worth knowing: this clock
+     starts when the face is created, not when the page loads. The row is drawn
+     from /api/minions, so a slow first answer moves the whole cascade later
+     however short these are. */
+  animation: kin-arrive 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--rank, 0) * 80ms);
+}
+
+/* Movement only, never opacity.
+   Fading in from zero means the row is invisible until its animation runs --
+   and animations do not run in a window that is not on screen. Load the panel
+   minimised and the family is simply gone until you look at it. The scale is
+   enough to read as arriving, and if it never plays the faces are still
+   there. */
+@keyframes kin-arrive {
+  from { transform: scale(0.62) translateY(-5px); }
+}
+
+/* The card that says what you are pointing at.
+
+   Written once and worn by three things: the family label, the tip on
+   anything carrying `data-tip`, and the rows inside the dropdown. They are
+   all the same object -- a name, a quieter line under it, and a stripe of the
+   colour it belongs to -- and having three designs for that was the reason
+   the menu looked like it came from somewhere else. */
+.tip {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: calc(1rem * var(--round));
+  background:
+    radial-gradient(circle at center,
+      color-mix(in oklab, var(--line-strong) 45%, transparent) 1px, transparent 1.15px)
+      0 0 / 7px 7px,
+    color-mix(in oklab, var(--surface) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--kin, var(--tint)) 35%, var(--line));
+  border-inline-start: 2px solid var(--kin, var(--tint));
+  white-space: nowrap;
+}
+
+.tip b { font-size: 0.8125rem; font-weight: 600; color: var(--ink); }
+/* `pre`, not `pre-line`: a card can carry a line per allowance, and only where
+   a newline was put deliberately. `pre-line` also wraps, and wrapping inside a
+   60-pixel column turned three short lines into a tower. */
+.tip span { font-size: 0.6875rem; color: var(--ink-3); white-space: pre; }
+
+/* Where each one floats. The design is above; these only place it. */
+.kin-label,
+.tip-float {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(-3px);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.kin-label { top: calc(100% + 0.45rem); left: 0.9rem; }
+/* Above the notebook (z-index 6). A card that explains what you are
+   pointing at, drawn underneath the thing it is pointing over, explains
+   nothing -- the minion cards were coming out behind the page. */
+.tip-float { position: fixed; z-index: 9; }
+
+.kin-label.in,
+.tip-float.in { opacity: 1; transform: translateX(-50%); }
+
+/* Motion is the language here, so when it is turned off the language has to
+   survive without it: the states stay, only the movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .kin { animation: none; }
+  .kin svg { animation: none; }
+  .kin[aria-current="true"] { animation: none; }
+  .kin:hover { transform: none; }
+  .kin-label,
+  .tip-float { transition: opacity 160ms var(--ease-out); transform: translateX(-50%); }
+}
+
+.family.locked .kin:not([aria-current="true"]) { opacity: 0.18; cursor: default; }
+
+/* ---- what it is doing, and what it needs ------------------------------- */
+
+.doing {
+  margin: 0;
+  min-height: 1.2rem;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.doing.in { opacity: 1; }
+
+/* The permission ask. Not a dialog card: one capsule in
+   the corners' chip language -- the asking minion's colour in a dot that breathes, one line saying who
+   wants what, and the three answers as one segmented capsule, the way the ear and the calendar scope
+   put their choices. The safe answer is the plain one; granting forever is not styled as the easy
+   path just because it is the convenient one. */
+.ask {
+  --ask-tint: var(--tint);
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .55rem .75rem;
+  width: fit-content; max-width: min(34rem, 100%);
+  padding: .75rem 1rem;
+  border-radius: calc(.75rem * var(--round));
+  border: 1px solid color-mix(in oklab, var(--ask-tint) 34%, var(--chip-line));
+  background: color-mix(in oklab, var(--surface) 90%, transparent);
+  backdrop-filter: blur(calc(14px * var(--frost)));
+  transition: border-color 200ms ease;
+}
+.ask[hidden] { display: none; }
+@starting-style { .ask { opacity: 0; transform: translateY(6px) scale(.98); } }
+.ask { transition: opacity 240ms var(--ease-out), transform 300ms var(--ease-out), border-color 200ms ease; }
+
+.ask-dot {
+  position: relative; flex: none; width: 7px; height: 7px; border-radius: var(--circle);
+  background: var(--ask-tint);
+}
+.ask-dot::after {
+  content: ''; position: absolute; inset: -4px; border-radius: var(--circle);
+  border: 1.5px solid var(--ask-tint);
+  animation: notice-ring 1.8s steps(54) infinite;   /* 30 a second: over frosted glass */
+}
+
+.ask-detail, .ask-scope { flex-basis: 100%; margin: 0; font-size: .78rem; }
+.ask-detail { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 10rem; overflow: auto; unicode-bidi: plaintext; text-align: start; }
+.ask-scope { color: var(--ink-3); }
+.ask-text {
+  margin: 0; min-width: 0;
+  font-size: .82rem; color: var(--ink-2);
+  unicode-bidi: plaintext;
+}
+
+.ask-row {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--chip-line); border-radius: var(--pill);
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+
+.ask-btn {
+  padding: .3rem .8rem;
+  border: 0; border-radius: var(--pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit; font-size: .78rem; white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, transform 140ms var(--ease-out);
+}
+.ask-btn:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.ask-btn:active { transform: scale(0.97); }
+.ask-btn:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
+.ask-btn.yes {
+  color: color-mix(in oklab, var(--ask-tint) 70%, var(--ink));
+  background: color-mix(in oklab, var(--ask-tint) 14%, transparent);
+}
+.ask-btn.yes:hover { background: color-mix(in oklab, var(--ask-tint) 22%, transparent); }
+.ask-btn.no { color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) {
+  .ask-dot::after { animation: none; opacity: .4; }
+  @starting-style { .ask { transform: none; } }
+}
+
+/* ---- input ------------------------------------------------------------ */
+
+.say[hidden] { display: none; }
+
+.say {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(34rem, 100%);
+  padding: 0.3rem 0.4rem 0.3rem 0.3rem;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  transition: border-color 240ms ease, background 240ms ease;
+}
+
+.say:focus-within {
+  border-color: color-mix(in oklab, var(--tint) 45%, var(--line-strong));
+  background: var(--surface);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+
+.field::placeholder { color: var(--ink-3); }
+
+.send {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--circle);
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out),
+              color 200ms ease, background 200ms ease;
+}
+
+/* The button earns its place only when there is something to send. */
+.say.ready .send { opacity: 1; transform: scale(1); }
+.say.ready .send:hover { color: var(--ink); background: color-mix(in oklab, var(--tint) 16%, transparent); }
+.send:active { transform: scale(0.94); }
+.send:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* ---- voice picker and quota meter -------------------------------------- */
+
+/* One column, top right: the button that brings the keyboard back, and under
+   it the voice and what is left of its allowance. */
+.tools {
+  position: absolute;
+  top: 1.25rem;
+  /* Physical `right`, not `inset-inline-end`: the page is RTL, so the logical
+     end is the left edge — which is where this column landed. It belongs at the
+     top right, the one a person can point at. */
+  right: 1.25rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  /* flex-start is the right edge here: the page runs right to left, so the
+     start of a line is the far right. */
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+/* A picker and the allowance it spends, on one line. Twice: the voice with
+   its month of characters, the model with Claude's own limits. Reading one
+   teaches you the other, which is the whole reason they are the same shape. */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Two words in one pill, one of them lit. The same container language as the
+   pickers above it -- rounded, faintly filled, hairline edge -- so a third
+   control in the column reads as part of the set and not as an addition. */
+/* Not yet final. The words are real but the service is still revising them,
+   and showing that as settled text would make every correction look like the
+   panel changing its mind. */
+.reply.draft { opacity: 0.62; }
+
+/* A voice the panel chose for itself, not one the user picked. Marked rather than
+   hidden: falling back mid-sentence is right, and doing it silently is not. */
+.borrowed .menu-trigger {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+
+/* `display: grid` outranks the browser's own display:none for [hidden]
+   (tests/test_hidden.mjs). */
+.tongue[hidden] { display: none; }
+
+/* The way out. Quiet and low, under the reply: it should be findable when
+   the user looks for it and invisible when the user is not looking. */
+.way-out {
+  position: fixed;
+  inset: auto 0 1.4rem 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.way-out.in { opacity: 0.75; }
+
+/* ---- the notebook ---------------------------------------------------- */
+
+/* Over the scene rather than beside it: the landscape is the program's face
+   and shrinking it to fit a panel would be paying for text with the thing
+   worth looking at. Fixed, so it does not move with anything, and dark
+   enough to read against dust. */
+.book {
+  position: fixed;
+  /* Under the minion row, not over it. It opened across the corner the row
+     lives in and forced a choice between reading and switching. Now they
+     do not touch and nothing has to move out of the way. */
+  /* On the right. Below
+     the tools column, which now holds the notebook button, so the page opens under what
+     opened it. */
+  top: 7.2rem;
+  bottom: 1.1rem;
+  right: 1.1rem;
+  width: var(--book-wide);
+  max-width: 52vw;
+  display: flex;
+  flex-direction: column;
+  /* Thin enough to see the dunes through. It was near-opaque and read as a
+     second window sitting on the program rather than a page of it. */
+  background: color-mix(in oklab, var(--surface) 62%, transparent);
+  backdrop-filter: blur(calc(22px * var(--frost)));
+  border: 1px solid var(--chip-line);
+  /* Curved like everything else here:
+     the geometry of the panel follows the geometry of what is drawn behind
+     it, and behind it are dunes and a sphere. A flat-edged slab argues with
+     the picture it is sitting on. */
+  border-radius: calc(20px * var(--round));
+  overflow: hidden;
+  z-index: 6;
+
+  /* The way in and out.
+
+     It appeared and disappeared, which is the one thing nothing else in this
+     panel does -- the sphere breathes, the row arrives one face at a time,
+     the scene unrolls, and then a 380px page snapped into existence beside
+     all of it. So it arrives like the rest.
+
+     It comes from where it opens: the corner under the notebook button, a
+     short slide right and a hair of scale, with the origin up at that corner
+     so the movement points back at the thing that was pressed. Out is the
+     same in reverse and a shade quicker -- leaving should never feel like it
+     is being waited on. */
+  opacity: 0;
+  transform: translateX(14px) scale(0.98);
+  transform-origin: 92% 6%;
+  transition: opacity 220ms var(--ease-out),
+              transform 260ms var(--ease-out);
+}
+
+.book.book-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Every other window opens and shuts the way the notebook does: the same
+   animation is the standard for windows. The numbers are the notebook's as it
+   stands in the rail layout (layout.css,.book.rail-right): the fade 220ms on the ease-out, the
+   move 420ms on the rail's curve, from 14px aside and a hair smaller. The timing that hides the
+   element after it is ui/windows.js. A window is one of two shapes:.win moves itself;.win-veil is a
+   backdrop that only fades, and the.win-box inside it is what moves. */
+:root { --win-ease: cubic-bezier(.2, .8, .2, 1); }
+.win,
+.win-veil {
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out), transform 420ms var(--win-ease);
+}
+.win,
+.win-veil > .win-box {
+  transform: translateX(14px) scale(0.98);
+}
+.win-veil > .win-box { transition: transform 420ms var(--win-ease); }
+.win.win-in,
+.win-veil.win-in { opacity: 1; }
+.win.win-in,
+.win-veil.win-in > .win-box { transform: none; }
+/* On its way out a window no longer takes clicks meant for what is behind it. */
+.win:not(.win-in),
+.win-veil:not(.win-in) { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  /* As the notebook: short, and without travel. */
+  .win, .win-veil > .win-box { transform: none; }
+  .win, .win-veil { transition: opacity 120ms ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Not instant: a page that blinks in and out is harder to follow than one
+     that moves. Just short, and without travel. */
+  .book {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+}
+
+/* `hidden` is a UA rule and `display: flex` above is an author one, so the
+   author rule wins and the attribute does nothing. Neither the × nor the
+   toggle appeared to work -- the element was being hidden and staying on
+   screen. Every other panel here happens to be `display: block`, where the
+   UA rule is not fighting anything, which is why this had not come up. */
+.book[hidden] { display: none; }
+
+.book-head {
+  /* Two rows now: who is speaking, and which of their panels you are in.
+     The name keeps its own line because the tabs need the full width -- four
+     of them at the panel's narrowest (280px) leave 70px each, and a label
+     that wraps is a label that stopped being scannable. */
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem 1rem 0;
+  border-bottom: 1px solid var(--chip-line);
+}
+
+.book-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* The strip. Absent entirely for a minion with one panel -- a lone tab is not
+   a choice, and drawing it would ask a question with one answer. */
+.book-tabs {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.book-tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  /* 44px tall including the strip's own padding: the floor for something you
+     are meant to hit without aiming. */
+  min-height: 38px;
+  padding: 0 0.2rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  /* The underline is drawn on a pseudo-element rather than as a border so it
+     can grow from the centre without the text above it moving by a pixel. */
+  position: relative;
+  transition: color 160ms ease-out;
+}
+
+.book-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-tab svg { flex: none; }
+
+.book-tab::after {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  bottom: -1px;                       /* over the header's own hairline */
+  height: 2px;
+  border-radius: calc(2px * var(--round)) calc(2px * var(--round)) 0 0;
+  background: var(--tint);
+  transform: scaleX(0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-tab:hover { color: var(--ink); }
+.book-tab[aria-selected="true"] { color: var(--tint); }
+.book-tab[aria-selected="true"]::after { transform: scaleX(1); }
+
+.book-tab:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: -3px;
+  border-radius: calc(8px * var(--round));
+}
+
+/* Holds the panels. One is visible; the rest keep their scroll position for
+   when the user comes back to them. */
+.book-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* The browser hides [hidden] by setting display:none -- but that is a UA
+   default, and.book-page sets display:flex, which outranks it. Without this
+   line every panel stayed on screen: four of them side by side in a 380px
+   row, each about eighty pixels wide, and the notebook's Arabic came out one
+   letter per line. The attribute was correct the whole time and the layout
+   ignored it, which is why this was found by looking rather than by asking
+   the DOM. */
+.book-body > [hidden] { display: none; }
+
+.book-who { color: var(--tint); font-size: 13px; }
+
+.book-shut {
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+
+.book-shut:hover { color: var(--ink); }
+
+.book-page {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.9rem 1rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  /* 15, up from 13. The user could not read it, and a notebook nobody reads is a
+     notebook that does not exist. */
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* The inner edge, dragged. Wide enough to catch and invisible until it is
+   worth noticing. */
+.book-grip {
+  position: absolute;
+  /* The inner edge is the left one now that the page sits on the right. */
+  inset: 0 auto 0 0;
+  width: 10px;
+  cursor: col-resize;
+  border-radius: calc(20px * var(--round)) 0 0 calc(20px * var(--round));
+}
+
+.book-grip:hover { background: color-mix(in oklab, var(--tint) 40%, transparent); }
+
+.note-from {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 0.15rem;
+}
+
+/* Which of the two is speaking, at a glance. They were two shades of the
+   same grey and a question could not be told from its answer.
+   The user's sits inside a rounded block, set back; the minion's runs free in the
+   page with its own colour down the edge. */
+.note-you .note-body {
+  color: var(--ink-3);
+  background: var(--chip-fill);
+  border: 1px solid var(--chip-line);
+  border-radius: calc(14px * var(--round));
+  padding: 0.5rem 0.75rem;
+}
+
+.note-them .note-body {
+  color: var(--ink);
+  border-inline-start: 2px solid color-mix(in oklab, var(--tint) 70%, transparent);
+  padding-inline-start: 0.75rem;
+}
+
+.note-them .note-from { color: var(--tint); }
+
+/* Hear a reply after the fact. Quiet until the row is pointed at, like the rest of the page's
+   secondary actions; always reachable by keyboard. */
+.note-listen {
+  margin-top: 0.3rem;
+  margin-inline-start: 0.75rem;
+  padding: 0.1rem 0.6rem;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  cursor: pointer;
+  opacity: 0.55;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 160ms ease, color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.note:hover .note-listen, .note-listen:focus-visible { opacity: 1; }
+.note-listen:hover { color: var(--tint); border-color: color-mix(in oklab, var(--tint) 60%, transparent); }
+.note-listen.on { opacity: 1; color: var(--tint); border-color: var(--tint); }
+.note-listen.playing {
+  opacity: 1;
+  color: var(--bad);
+  border-color: color-mix(in oklab, var(--bad) 50%, var(--chip-line));
+  background: color-mix(in oklab, var(--bad) 14%, transparent);
+}
+.note-listen.playing:hover {
+  color: var(--bad-hot);
+  border-color: var(--bad-hot);
+  background: color-mix(in oklab, var(--bad-hot) 24%, transparent);
+}
+
+/* What it did, not what it said -- a different kind of line, and it should
+   not look like speech. */
+.note-tool {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding-inline-start: 0.6rem;
+  border-inline-start: 2px solid var(--chip-line);
+}
+
+/* Steps of one kind, folded into a line that opens. The detail is still
+   there -- it is under a press instead of across the middle of the conversation. */
+.note-group { padding-inline-start: 0; border-inline-start: none; }
+.note-group-head {
+  font: inherit;
+  color: var(--ink-3);
+  background: none;
+  border: none;
+  border-inline-start: 2px solid var(--chip-line);
+  padding: 0.05rem 0.6rem;
+  cursor: pointer;
+  text-align: start;
+  width: 100%;
+}
+.note-group-head::after { content: " ⌄"; opacity: 0.6; }
+.note-group-head[aria-expanded="true"]::after { content: " ⌃"; }
+.note-group-head:hover { color: var(--ink-2); }
+.note-steps {
+  border-inline-start: 2px solid var(--chip-line);
+  margin-inline-start: 0.35rem;
+  padding-inline-start: 0.6rem;
+}
+.note-step { font-size: 12px; color: var(--ink-3); opacity: 0.85; }
+
+/* A step with something to show: the change an edit made, a written file, the task list
+   (parity with Claude Code and Codex). Quiet like the tool lines around it:
+   the colour is in the + and − only, never a frame that shouts. */
+.note-view {
+  --view-add: #7fbf8e;
+  --view-del: #d98a8a;
+  font-size: 12px;
+  color: var(--ink-3);
+  border-inline-start: 2px solid var(--chip-line);
+  padding-inline-start: 0.6rem;
+}
+.view-head { display: flex; gap: 0.45rem; align-items: baseline; flex-wrap: wrap; }
+/* An edit is closed until pressed, and sits in its stretch's group -- the group's
+   line is its frame, so it does not draw a second one. */
+.view-toggle { cursor: pointer; }
+.view-toggle::after { content: "⌄"; opacity: 0.6; }
+.view-toggle[aria-expanded="true"]::after { content: "⌃"; }
+.view-toggle:hover { color: var(--ink-2); }
+.note-steps > .note-view { border-inline-start: none; padding-inline-start: 0; }
+.view-file { color: var(--ink-2); font-weight: 500; unicode-bidi: plaintext; }
+.view-add, .view-del { direction: ltr; unicode-bidi: isolate; }
+.view-add { color: var(--view-add); }
+.view-del { color: var(--view-del); }
+.view-count { opacity: 0.8; }
+.view-code {
+  margin-top: 0.3rem;
+  font: 11.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  background: var(--chip-fill);
+  border: 1px solid var(--chip-line);
+  border-radius: calc(6px * var(--round));
+  padding: 0.35rem 0;
+  overflow-x: auto;
+  text-align: left;
+}
+.view-code > div { white-space: pre; padding-block: 0; padding-inline: 1.4rem 0.6rem; position: relative; color: var(--ink-2); text-align: start; }
+.view-code > div::before {
+  content: attr(data-op);
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  opacity: 0.7;
+}
+.view-code .d-add { color: var(--view-add); background: color-mix(in oklab, var(--view-add) 9%, transparent); }
+.view-code .d-del { color: var(--view-del); background: color-mix(in oklab, var(--view-del) 9%, transparent); }
+.view-code .d-gap { color: var(--ink-3); opacity: 0.6; }
+.view-code.view-cut { max-height: calc(14 * 1.5 * 11.5px + 0.7rem); overflow-y: hidden; }
+.view-more, .view-note { font: inherit; font-size: 11.5px; color: var(--ink-3); margin-top: 0.2rem; }
+.view-more { background: none; border: none; padding: 0; cursor: pointer; }
+.view-more:hover { color: var(--ink-2); }
+.view-note { opacity: 0.75; }
+.view-tasks { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gap: 0.15rem; }
+.task { display: flex; gap: 0.45rem; align-items: baseline; color: var(--ink-2); }
+.task-mark { width: 1ch; flex: none; opacity: 0.8; }
+.task-in_progress { color: var(--ink); }
+.task-in_progress .task-mark { color: var(--tint); opacity: 1; }
+.task-completed { color: var(--ink-3); }
+.task-completed .task-text { text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--ink-3) 60%, transparent); }
+
+/* A minion working while you are looking at another one. A dot, because the row is small and a
+   word in it would be a second name. */
+.kin[data-doing="working"] .kin-bead,
+.kin[data-doing="waiting"] .kin-bead { position: relative; }
+.kin[data-doing="working"] .kin-bead::after,
+.kin[data-doing="waiting"] .kin-bead::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--pill);
+  background: var(--kin, var(--tint));
+  box-shadow: 0 0 0 2px var(--bg, transparent);
+}
+.kin[data-doing="working"] .kin-bead::after { animation: kin-pulse 1.6s ease-in-out infinite; }
+.kin[data-doing="waiting"] .kin-bead::after { background: var(--ink-2); }
+@keyframes kin-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .kin[data-doing="working"] .kin-bead::after { animation: none; }
+}
+
+.book-page :is(h3, h4, h5, h6) { font-size: 15px; margin: 0.5rem 0 0.15rem; }
+.book-page p { margin: 0.25rem 0; }
+.book-page :is(ul, ol) { margin: 0.25rem 0; padding-inline-start: 1.2rem; }
+.book-page a { color: var(--tint); }
+/* Links as Claude's app draws them: a thin line set off the letters, half there
+   until the pointer is on it -- the browser's default sat on the descenders and read heavy. */
+.book-page a:not(.note-open) {
+  text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color .15s;
+}
+.book-page a:not(.note-open):hover { text-decoration-color: currentColor; }
+/* Bold. The face ships 400 and 500 only, so the
+   browser's 700 was drawn by smearing 500 sideways -- thick, blurred and brighter than it should be.
+   500 is a real cut of the face; nothing here may be faked. */
+.book-page :is(b, strong) { font-weight: 500; color: var(--ink); }
+.book-page { font-synthesis-weight: none; }
+/* A file the notebook cannot reach: one outside this minion's own folder. It reads as a name and
+   goes nowhere, and there is nothing on hover -- the path was the one thing that must not appear
+. Dotted rather than underlined, because it is not somewhere you can click to. */
+.book-page .note-ref {
+  color: var(--tint);
+  opacity: 0.72;
+  border-bottom: 1px dotted currentColor;
+}
+/* And one it can: it opens in the panel's own reader (instead of obsidian://). */
+.book-page .note-open {
+  color: var(--tint);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--tint) 45%, transparent);
+  cursor: pointer;
+}
+.book-page .note-open:hover { border-bottom-color: var(--tint); }
+
+/* ------------------------------------------------------------------ the reader */
+/* Over the conversation, not instead of it: opening a file a reply names is a glance, and shutting
+   it puts them back where the user was with nothing having scrolled. */
+/* `.book-body` is what it covers, so `.book-body` is what it measures from: left static, the
+   nearest positioned ancestor was the whole notebook and the reader swallowed its header --
+   which is the one place that says whose conversation this is. */
+.book-body { position: relative; }
+.book-reader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in oklab, var(--surface) 96%, var(--sink));
+  border-radius: inherit;
+}
+.book-reader-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+/* The file's name. Never its folder -- there is no room in this element for a path and no version
+   of this program that puts one here. */
+.book-reader-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  text-align: start;
+}
+.book-reader-shut {
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-radius: calc(8px * var(--round));
+}
+.book-reader-shut:hover { color: var(--ink); background: var(--chip-fill); }
+.book-reader-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.8rem 0.9rem 1.4rem;
+}
+.book-reader-note { color: var(--ink-3); font-size: 12px; margin: 0.4rem 0; }
+.book-reader-note-body { padding: 0; overflow: visible; display: block; }
+/* Code keeps its own shape: its indentation is meaning, and wrapping it loses that. It scrolls
+   sideways rather than being reflowed. */
+.book-reader-code pre {
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  white-space: pre;
+  overflow-x: auto;
+  tab-size: 2;
+}
+.book-page code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  background: var(--chip-fill);
+  padding: 0.05rem 0.3rem;
+  border-radius: calc(4px * var(--round));
+}
+/* A word in code, in its own box and its own colour, as in Claude's app --
+   the colour measured off a screenshot of it. Its own run for the bidi algorithm, so a hash or a flag
+   inside an Arabic sentence keeps its order. Inside a link it takes the link's colour and says so
+   on hover, like the rest of the link. */
+.book-page :not(pre) > code {
+  color: var(--code-ink, #ec7e7e);
+  font-size: 0.87em;
+  padding: 0.08em 0.38em;
+  border: 1px solid rgba(var(--glint), .1);
+  background: rgba(var(--glint), .05);
+  border-radius: calc(5px * var(--round));
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
+}
+.book-page a > code { color: inherit; border-color: color-mix(in oklab, currentColor 35%, transparent); transition: background .15s, border-color .15s; }
+.book-page a:hover > code { background: color-mix(in oklab, currentColor 12%, transparent); border-color: color-mix(in oklab, currentColor 60%, transparent); }
+.book-page pre {
+  /* Code and tables set their own width; the page must not be dragged sideways
+     by them, so they scroll inside themselves. */
+  overflow-x: auto;
+  background: var(--chip-fill);
+  border: 1px solid var(--chip-line);
+  border-radius: calc(8px * var(--round));
+  padding: 0.6rem 0.7rem;
+  direction: ltr;
+}
+.book-page pre code { background: none; padding: 0; }
+/* A text to send -- the email, the letter -- in its own box to copy whole. Read as
+   prose: the page's face, wrapped, in the direction it is written; room on the edge for the copy icon. */
+.book-page pre.sendable {
+  font: inherit;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
+  direction: ltr;
+  text-align: start;
+  padding: 0.7rem 0.9rem;
+  padding-inline-end: 2.4rem;
+}
+.book-page pre.sendable.rtl { direction: rtl; }
+.book-page blockquote {
+  margin: 0.4rem 0;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 2px solid var(--chip-line);
+  color: var(--ink-2);
+}
+.book-page table { border-collapse: collapse; font-size: 13px; display: block; overflow-x: auto; }
+.book-page :is(th, td) {
+  border: 1px solid var(--chip-line);
+  padding: 0.3rem 0.5rem;
+  text-align: start;
+}
+.book-page th { color: var(--ink-3); font-weight: 600; }
+
+/* ---- thinking -------------------------------------------------------- */
+
+/* The minion breathes while it works, like Claude Code's
+   icon that grows and shrinks -- and the reason it reads so well
+   is that it says "still here" without saying anything. On the current
+   minion only: a whole row pulsing would be the panel having a seizure. */
+@keyframes kin-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50%      { transform: scale(1.12); opacity: 1; }
+}
+
+/* Thirty steps a second (48 a half), not every frame: the face sits over frosted glass, and any
+   change over a backdrop-filter re-blurs it -- 300 times a second on a 300 Hz screen. Measured while thinking: GPU ~11.5% with it, ~1.3% with no animation at all. */
+.stage[data-state="thinking"] .kin[aria-current="true"] {
+  animation: kin-breathe 3.2s steps(48) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-state="thinking"] .kin[aria-current="true"] { animation: none; }
+}
+
+.tongue {
+  display: flex;
+  padding: 2px;
+  border-radius: var(--pill);
+  border: 1px solid var(--chip-line);
+  background: var(--chip-fill);
+}
+
+.tongue-mode {
+  padding: 0.2rem 0.6rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.tongue-mode:hover { color: var(--ink); }
+
+/* The chosen one carries the minion's own colour, which is how everything
+   else on this page says "this one" -- and it is the only tint in the row. */
+.tongue-mode[aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--tint) 26%, transparent);
+}
+
+.tool {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 78%, transparent);
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease, transform 160ms var(--ease-out);
+}
+
+.tool:hover { color: var(--ink); border-color: var(--line-strong); }
+.tool:active { transform: scale(0.94); }
+.tool:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.tool[aria-pressed="true"] {
+  color: color-mix(in oklab, var(--tint) 80%, var(--ink));
+  border-color: color-mix(in oklab, var(--tint) 45%, var(--line));
+}
+
+/* ---- the dropdown ------------------------------------------------------ */
+
+/* The trigger keeps the shape the old picker had: a quiet pill that only
+   sharpens when you are on it. Nothing in this corner should compete with the
+   landscape until you reach for it. */
+.menu { position: relative; }
+
+.menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  /* Sized to the corner it lives in.
+     At 30px and 0.8125rem it was the largest and brightest thing up there --
+     louder than the account line and the month's grains beside it, and it is
+     only a choice among voices. It matches their scale now: the readouts are
+     what you glance at, and the control is what you reach for, and neither
+     needs to shout at the other. */
+  padding-inline: 0.6rem 0.45rem;
+  height: 25px;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: var(--chip-fill);
+  color: var(--ink-2);
+  /* After `font: inherit`, not before it: the shorthand resets size, so a
+     font-size declared above it is thrown away silently. */
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
+}
+
+.menu-trigger:hover { color: var(--ink); border-color: var(--line-strong); }
+.menu-trigger:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--tint) 70%, var(--lift));
+  outline-offset: 2px;
+}
+
+/* Dim until you are on it: the arrow is a hint that this opens, not a thing
+   to read every time you look at the corner. */
+.menu-arrow {
+  width: 10px; height: 10px;
+  opacity: 0.55;
+  transition: transform 200ms var(--ease-out), opacity 200ms ease;
+}
+
+.menu-trigger:hover .menu-arrow,
+.menu.open .menu-arrow { opacity: 1; }
+.menu.open .menu-arrow { transform: rotate(180deg); }
+.menu.open .menu-trigger {
+  color: var(--ink);
+  border-color: color-mix(in oklab, var(--tint) 50%, var(--line-strong));
+}
+
+/* The list. This is the part Windows used to draw. */
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  /* Physical `right`, like the column it lives in: the page is RTL and this
+     corner is the one a person points at. */
+  right: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  min-width: 100%;
+  /* The same holder as everything else in the corner, only opened. It used to
+     be a darker, harder card with a heavy shadow, which made it read as a
+     window from another program rather than as this control unfolding. */
+  border: 1px solid var(--chip-line);
+  border-radius: calc(1.15rem * var(--round));
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  backdrop-filter: blur(calc(9px * var(--frost)));
+  box-shadow: 0 14px 34px -26px rgba(var(--shade), 0.8);
+}
+
+.menu-option {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: calc(0.8rem * var(--round));
+  /* Grain, like the cards. The rows are the one surface in the menu that was
+     still a flat wash. */
+  background:
+    radial-gradient(circle at center,
+      color-mix(in oklab, var(--line-strong) 45%, transparent) 1px, transparent 1.15px)
+      0 0 / 7px 7px;
+  /* A dim stripe on every row, lit on the chosen one: the same edge the family
+     label carries, so a row in this menu and a card describing a minion are
+     recognisably the same thing. */
+  border-inline-start: 2px solid color-mix(in oklab, var(--tint) 22%, transparent);
+  cursor: pointer;
+  white-space: nowrap;
+  outline: none;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.menu-option:hover,
+.menu-option:focus {
+  background:
+    radial-gradient(circle at center,
+      color-mix(in oklab, var(--line-strong) 45%, transparent) 1px, transparent 1.15px)
+      0 0 / 7px 7px,
+    color-mix(in oklab, var(--tint) 12%, transparent);
+  border-inline-start-color: color-mix(in oklab, var(--tint) 60%, transparent);
+}
+
+/* The chosen one carries the minion's colour down its edge -- the same way the
+   family label does, so the two controls read as one panel. */
+.menu-option[aria-selected="true"] {
+  background:
+    radial-gradient(circle at center,
+      color-mix(in oklab, var(--line-strong) 45%, transparent) 1px, transparent 1.15px)
+      0 0 / 7px 7px,
+    color-mix(in oklab, var(--tint) 9%, transparent);
+  border-inline-start-color: var(--tint);
+}
+
+.menu-name { font-size: 0.75rem; font-weight: 600; color: var(--ink); }
+.menu-hint { font-size: 0.6875rem; color: var(--ink-3); }
+
+/* Claude's allowance is a meter like the voice's -- same bar, same grains,
+   same figures. It used to be a chip with a percentage in it, which meant the
+   two numbers that can stop a conversation were written in two different
+   languages a centimetre apart. */
+#account .meter-bar span { background-image: radial-gradient(circle at center, var(--tint) 1.5px, transparent 1.7px); }
+#account.warn .meter-text { color: var(--warn); }
+#account.warn .meter-bar span { background-image: radial-gradient(circle at center, var(--warn) 1.5px, transparent 1.7px); }
+
+/* The month's characters, in the same holder as everything else up here.
+   It was bare text and loose grains floating on the landscape while the
+   controls beside it sat in capsules -- which read as two unfinished things
+   next to one finished one. No grain fill behind it: its contents are already
+   grains, the same reason the family row has none. */
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.5rem;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: var(--chip-fill);
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+/* The month, in grains.
+   A solid bar filling up is how every progress meter everywhere works, and it
+   is the one element in this panel that was still drawn as a bar. The scene is
+   made of points; so is this. Twelve grains, lighting one by one, and the
+   unlit ones stay visible so the whole allowance is always on screen -- what
+   is left is as much the point as what is gone.
+
+   Both layers use the same grid and the same origin, so a lit grain sits
+   exactly where its unlit one was rather than beside it. */
+.meter-bar {
+  width: 54px;
+  height: 7px;
+  background-image: radial-gradient(circle at center,
+    color-mix(in oklab, var(--line-strong) 90%, transparent) 1.5px, transparent 1.7px);
+  background-size: 6px 7px;
+  background-position: left center;
+  background-repeat: repeat-x;
+  overflow: hidden;
+}
+
+.meter-bar span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background-image: radial-gradient(circle at center, var(--tint) 1.5px, transparent 1.7px);
+  background-size: 6px 7px;
+  background-position: left center;
+  background-repeat: repeat-x;
+  transition: width 400ms var(--ease-out);
+}
+
+/* Full is not an error -- it is a wait. Warm, not red. */
+.meter.full .meter-bar span {
+  background-image: radial-gradient(circle at center, var(--warn) 1.5px, transparent 1.7px);
+}
+.meter.off { opacity: 0.45; }
+.meter-text {
+  /* Figures line up as they change, so a number ticking over does not shuffle
+     the text beside it. */
+  font-variant-numeric: tabular-nums; font-variant-numeric: tabular-nums; min-width: 2.4rem; }
+
+/* ---- reduced motion ---------------------------------------------------
+   Fewer and gentler, not none: the state still has to be readable, so the
+   rings stay and only their travel is removed. */
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-state] .disc { animation: none; }
+  .stage[data-state="listening"] .wave,
+  .stage[data-state="speaking"] .wave {
+    animation: fade-pulse 4.8s ease-in-out infinite;
+    transform: scale(1.3);
+  }
+  .stage[data-state="thinking"] .charge-fill {
+    animation: fade-pulse 4s ease-in-out infinite;
+    stroke-dashoffset: 173;
+  }
+  @keyframes fade-pulse {
+    0%, 100% { opacity: 0.12; }
+    50%      { opacity: 0.5; }
+  }
+}
+
+@media (max-height: 34rem) {
+  .family { gap: 0.2rem; padding: 0.25rem 0.2rem; }
+  .kin { width: 28px; height: 28px; font-size: 0.875rem; }
+}
+
+@media (max-width: 30rem) {
+  :root { --disc: 132px; /* @kind spacing */ }
+}
+
+
+/* Asked for stillness, given stillness. The underline still moves -- it is
+   the only thing saying which panel you are in -- but it stops sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .book-tab, .book-tab::after { transition: none; }
+}
+
+/* ---- the calendar tab --------------------------------------------------
+
+   A month, the days with something on them, and what that something is. It
+   borrows the whole look from what is already here -- the tint is the
+   minion's, the container is the chip, the warning amber is the one the
+   account meter already uses (#f5b544). Nothing new was invented to draw it,
+   because a second palette inside one panel is two panels.
+
+   Switching tabs is a 170ms dissolve and never a slide: the notebook is
+   380px wide and a horizontal slide inside something that narrow reads as
+   the panel lurching rather than as movement between pages. */
+
+.book-body > :not([hidden]) { animation: panel-in 170ms var(--ease-out) both; }
+
+@keyframes panel-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.cal { gap: 0.7rem; }
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.cal-month {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 600;
+  /* The month name changes length -- أيلول (September) against تشرين الثاني (November) -- and the
+     arrows would walk sideways with it. Centred in the leftover space, they
+     stay put. */
+  flex: 1;
+  text-align: center;
+}
+
+.cal-step {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(10px * var(--round));
+  background: var(--chip-fill);
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.cal-step:hover { color: var(--ink); border-color: var(--line-strong); }
+.cal-step:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+.cal-week,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-week {
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: center;
+  padding-bottom: 0.1rem;
+}
+
+.cal-day {
+  position: relative;
+  min-height: 44px;             /* the floor for something you tap */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: calc(10px * var(--round));
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  transition: background 140ms ease-out, color 140ms ease-out;
+}
+
+.cal-num {
+  /* Every digit the same width, so stepping from a month of 30 to one of 31
+     does not shift the column under their eye. */
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.cal-day:hover { background: color-mix(in oklab, var(--tint) 10%, transparent); color: var(--ink); }
+.cal-day:focus-visible { outline: 2px solid var(--tint); outline-offset: -2px; }
+
+/* Today is a ring and the chosen day is a fill: two different questions --
+   "where am I" and "what am I looking at" -- so two different marks, and both
+   can be true of the same day at once. */
+.cal-today { border-color: color-mix(in oklab, var(--tint) 55%, transparent); }
+.cal-picked {
+  background: color-mix(in oklab, var(--tint) 20%, transparent);
+  color: var(--ink);
+}
+
+.cal-out { visibility: hidden; }
+
+.cal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--circle);
+  background: var(--tint);
+}
+
+/* Hollow rather than a second colour on its own: the deadline says what it is
+   with the icon beside its line below. The ring is the hint, not the message. */
+.cal-dot-deadline {
+  background: none;
+  border: 1.5px solid var(--warn);
+}
+
+.cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--chip-line);
+}
+
+.cal-when { font-size: 13px; color: var(--tint); }
+.cal-hint { font-size: 12.5px; color: var(--ink-3); margin: 0; }
+
+/* A button now, because tapping it opens the entry out. It was a div that
+   happened to be clickable, which is a thing only a mouse can find. */
+.cal-entry {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(12px * var(--round));
+  background: var(--chip-fill);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.6;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 150ms ease-out;
+}
+
+.cal-entry:hover { border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.cal-entry:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+.cal-entry-deadline { border-color: color-mix(in oklab, var(--warn) 40%, var(--chip-line)); }
+.cal-mark { flex: none; color: var(--warn); align-self: center; }
+.cal-text { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+/* Where the line came from. Small and quiet: it answers "says who?" without
+   competing with what was said. */
+.cal-from {
+  flex: none;
+  max-width: 38%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.cal-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.cal-ask {
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: var(--chip-fill);
+  color: var(--tint);
+  font: inherit;
+  font-size: 12px;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  transition: border-color 160ms ease-out;
+}
+
+.cal-ask:hover { border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.cal-ask:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .book-body > :not([hidden]) { animation: none; }
+  .cal-step, .cal-day, .cal-ask, .cal-entry { transition: none; }
+}
+
+/* ---- the files tab, and dropping onto the panel ------------------------
+
+   A short list of things waiting on a decision, each with the decision beside
+   it. Not a file manager: a gallery can come later, and what has to be
+   right first is that the file arrives, is visible, is named correctly, and
+   that moving it can be taken back. */
+
+.files { gap: 0.6rem; }
+
+.files-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.files-where { font-size: 13px; color: var(--tint); }
+
+/* Uploading is not a tab -- a tab whose content is one button is empty almost
+   always. It is this button, and a drop anywhere on the page. */
+.files-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: var(--chip-fill);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.files-pick:hover { color: var(--tint); border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.files-pick:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+/* `display` above outranks [hidden]: an empty page has its own upload button, and this one goes (files.js). */
+.files-pick[hidden] { display: none; }
+
+.files-note { margin: 0; font-size: 12px; color: var(--ink-3); }
+
+.file {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(12px * var(--round));
+  background: var(--chip-fill);
+  font-size: 13px;
+}
+
+.file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.file-meta { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.file-why { font-size: 12px; color: var(--bad-soft); grid-column: 1 / -1; }
+
+.file-act {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.file-to {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(9px * var(--round));
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+}
+
+.file-go, .file-ask, .file-undo {
+  flex: none;
+  height: 30px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(9px * var(--round));
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.file-go:not(:disabled):hover,
+.file-ask:hover,
+.file-undo:hover { color: var(--tint); border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.file-go:disabled { opacity: 0.45; cursor: default; }
+:is(.file-go, .file-ask, .file-undo):focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* The row exists before the bytes do, so the list does not jump under their hand
+   when the upload lands. */
+.file-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: calc(2px * var(--round));
+  background: color-mix(in oklab, var(--line) 80%, transparent);
+  overflow: hidden;
+}
+
+.file-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--tint);
+  transition: width 120ms linear;
+}
+
+.file-moved { border-color: color-mix(in oklab, var(--tint) 35%, var(--chip-line)); }
+.file-settled { opacity: 0.6; }
+.file-bad { border-color: color-mix(in oklab, var(--bad-soft) 40%, var(--chip-line)); }
+
+/* The frame while a file is over the page. The minion's colour, because what
+   a drop decides is whose folder it lands in. */
+.drop-frame {
+  position: fixed;
+  inset: 10px;
+  border: 2px dashed var(--tint);
+  border-radius: calc(22px * var(--round));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+  z-index: 40;
+}
+
+body.dropping .drop-frame { opacity: 0.85; }
+
+@media (prefers-reduced-motion: reduce) {
+  .files-pick, .file-go, .file-ask, .file-undo, .file-bar span, .drop-frame { transition: none; }
+}
+
+/* ---- their own files: folders, then what is inside one -------------------
+
+   The tab opens on folders because that is what a tab called الملفات (Files) is for.
+   The inbox is not one of them -- it is a decision waiting, so it sits above
+   and disappears when nothing is waiting. */
+
+.files-body { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.files-inbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  margin-bottom: 0.3rem;
+  border: 1px solid color-mix(in oklab, var(--tint) 28%, var(--chip-line));
+  border-radius: calc(14px * var(--round));
+  background: color-mix(in oklab, var(--tint) 5%, transparent);
+}
+
+/* The inbox title and the one-press sort beside it. */
+.files-inbox-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.files-sort {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 .8rem;
+  border-radius: var(--pill); border: 1px solid color-mix(in oklab, var(--tint) 55%, var(--chip-line));
+  background: color-mix(in oklab, var(--tint) 16%, transparent);
+  color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.files-sort:hover:not(:disabled) { background: color-mix(in oklab, var(--tint) 26%, transparent); }
+.files-sort:disabled { opacity: .7; cursor: progress; }
+.files-sort:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.files-sorted { border-color: color-mix(in oklab, var(--good) 35%, var(--chip-line)); background: color-mix(in oklab, var(--good) 5%, transparent); }
+.files-sorted-act { grid-column: auto; }
+.file-reason { grid-column: 1 / -1; font-size: 12px; color: var(--ink-3); }
+
+/* The sort as it happens: the inbox rows themselves, each with where it stands, and the quota's
+   grain meter for how far along. The row being decided now carries the tint; nothing moves by itself. */
+.files-progress-gauge { display: flex; align-items: center; gap: .6rem; }
+.files-progress-bar { width: 132px; flex: none; }
+.files-progress-counts { font-variant-numeric: tabular-nums; }
+.files-progress-list { display: flex; flex-direction: column; gap: .4rem; }
+.file-state { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.file-working { border-color: color-mix(in oklab, var(--tint) 50%, var(--chip-line)); }
+.file-working .file-state { color: var(--tint); }
+.file-moved .file-state { color: var(--ink); }
+.file-kept .file-state { color: var(--ink-2); }
+.file-waiting .file-name { color: var(--ink-2); }
+.file-reason:empty { display: none; }
+.files-kept { grid-column: 1 / -1; display: grid; gap: 4px; }
+.files-kept-row { display: grid; gap: 2px; font-size: 12px; }
+.files-kept-why { color: var(--ink-2); }
+.files-kept-names { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--ink-3); }
+.files-kept-names bdi { overflow-wrap: anywhere; }
+
+.files-inbox-top .files-clear { margin-inline-start: auto; }
+.file-out { margin-inline-start: auto; }
+
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(12px * var(--round));
+  background: var(--chip-fill);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 160ms ease-out, background 160ms ease-out;
+}
+
+.folder:hover { border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.folder:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.folder-icon { flex: none; color: var(--tint); display: inline-flex; }
+.folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-count { flex: none; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.folder-inbox { border-color: color-mix(in oklab, var(--tint) 40%, transparent); }
+
+.files-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0 0.6rem 0 0.4rem;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: var(--chip-fill);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.files-back:hover { color: var(--tint); }
+.files-back:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+/* The chevron points the way back, which in a right-to-left panel is right. */
+.files-back svg { transform: scaleX(-1); }
+
+/* Three columns at the notebook's 380px, four or five when the user drags it wider.
+   The grid follows the width instead of breaking at it. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tile-face {
+  /* Square before anything arrives, so the grid is drawn once and the tiles
+     do not shuffle as thumbnails load in. */
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(12px * var(--round));
+  background: var(--chip-fill);
+  transition: border-color 160ms ease-out;
+}
+
+.tile:hover .tile-face { border-color: color-mix(in oklab, var(--tint) 50%, transparent); }
+.tile:focus-visible .tile-face { outline: 2px solid var(--tint); outline-offset: 2px; }
+.tile-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.tile-kind {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tile-name {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  /* Two lines and then an ellipsis: one line hides which of three similar
+     sheets this is, and three turn the grid into a list of paragraphs. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder, .tile-face { transition: none; }
+}
+
+/* ---- phases on the calendar -------------------------------------------
+
+   A plan is not a list of days, it is stretches of them: "المرحلة 1 — الأساس
+   (1.9 → 30.9)" (phase 1, the basics). Each stretch takes a colour and paints every day it
+   covers, and the ends of it are marked so the eye can find where a phase
+   starts and stops without counting cells.
+
+   The colours are rotations of --tint, computed in calendar.js. No new
+   palette: they are the minion's own hue, stepped around the wheel. */
+
+.cal-in { border-color: transparent; }
+.cal-opens { border-start-start-radius: calc(4px * var(--round)); border-end-start-radius: calc(4px * var(--round)); }
+.cal-closes { border-start-end-radius: calc(4px * var(--round)); border-end-end-radius: calc(4px * var(--round)); }
+
+/* A day with something on it, readable at a glance. A five-pixel dot
+   had to be hunted for. */
+.cal-has .cal-num { color: var(--ink); font-weight: 600; }
+
+.cal-dot {
+  /* A bar the width of the number rather than a speck: it sits under the day
+     the way an underline sits under a word. */
+  width: 14px;
+  height: 3px;
+  border-radius: calc(2px * var(--round));
+  background: var(--tint);
+}
+
+.cal-dot-deadline { background: var(--warn); border: 0; }
+
+.cal-today {
+  /* Two pixels, not one: the ring has to survive being drawn on top of a
+     phase band. */
+  border-color: var(--tint);
+  border-width: 2px;
+}
+
+.cal-picked {
+  /* Outlined as well as filled, because a filled cell inside a coloured band
+     is not obviously the chosen one. */
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.7rem;
+  margin-top: -0.2rem;
+}
+
+.cal-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  max-width: 100%;
+}
+
+.cal-phase i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: calc(3px * var(--round));
+}
+
+.cal-phase span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-badge {
+  align-self: flex-start;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: var(--pill);
+  font-size: 11.5px;
+}
+
+/* The refresh control sits with the month arrows and is the same size, but it
+   is not navigation -- it is quieter until reached for. */
+.cal-again { color: var(--ink-3); display: inline-flex; align-items: center; justify-content: center; }
+.cal-again:hover { color: var(--tint); }
+
+/* ---- one file, and what it says ---------------------------------------- */
+
+.view-name { font-size: 13px; color: var(--tint); overflow-wrap: anywhere; }
+.view-act { display: flex; gap: 0.35rem; }
+
+.view-text {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(12px * var(--round));
+  background: var(--chip-fill);
+  font-size: 13px;
+  line-height: 1.75;
+  /* The extraction keeps the page's own line breaks: a list of Konnektoren
+     reflowed into a paragraph stops being a list. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.view-empty { color: var(--ink-3); white-space: normal; }
+
+/* The first real line out of the file, under its tile. This is the thing that
+   makes a folder searchable by eye instead of by memory. */
+.tile-said {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.tile-todo { font-size: 10px; color: var(--ink-3); opacity: 0.7; }
+
+/* ---- the focus tab ------------------------------------------------------
+
+   Sections the minion wrote, with a count each, one open at a time. Nothing
+   about their names is known here: the server reads the headings out of the
+   minion's own notes and this draws what comes back. */
+
+.focus { gap: 0.7rem; }
+.focus-body { display: flex; flex-direction: column; gap: 0.9rem; }
+.focus-group { display: flex; flex-direction: column; gap: 0.3rem; }
+.focus-file { font-size: 12.5px; color: var(--tint); }
+.focus-note, .focus-empty { margin: 0; font-size: 12px; color: var(--ink-3); }
+.focus-empty { line-height: 1.7; }
+
+.focus-part {
+  border: 1px solid var(--chip-line);
+  border-radius: calc(12px * var(--round));
+  background: var(--chip-fill);
+  overflow: hidden;
+}
+
+.focus-head {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.focus-head:focus-visible { outline: 2px solid var(--tint); outline-offset: -2px; }
+.focus-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.focus-count {
+  flex: none;
+  min-width: 22px;
+  padding: 0 0.35rem;
+  border-radius: var(--pill);
+  background: color-mix(in oklab, var(--tint) 18%, transparent);
+  color: var(--tint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* The caret points down when the section is open. It is the only moving part
+   in this tab, and it moves because it is saying which way the section went. */
+.focus-caret {
+  flex: none;
+  display: inline-flex;
+  color: var(--ink-3);
+  transform: scaleX(-1);
+  transition: transform 160ms var(--ease-out);
+}
+
+.focus-open .focus-caret { transform: rotate(90deg); }
+.focus-open { border-color: color-mix(in oklab, var(--tint) 35%, var(--chip-line)); }
+
+.focus-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.1rem 0.6rem 0.6rem;
+}
+
+.focus-item {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  padding-inline-start: 0.6rem;
+  border-inline-start: 2px solid color-mix(in oklab, var(--tint) 30%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.focus-more { font-size: 11.5px; color: var(--ink-3); }
+
+.focus-ask {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: none;
+  color: var(--tint);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.focus-ask:hover { border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.focus-ask:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .focus-caret { transition: none; } }
+
+/* ---- one day, opened out -----------------------------------------------
+
+   Over the whole page rather than inside the notebook, because the point of
+   it is size: the 380px list can show that a day has something, and this is
+   for reading what. */
+
+.sheet-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: color-mix(in oklab, rgb(var(--shade)) 62%, transparent);
+  backdrop-filter: blur(calc(6px * var(--frost)));
+}
+
+.sheet-veil[hidden] { display: none; }
+
+.sheet {
+  width: min(560px, 100%);
+  max-height: min(78vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  border: 1px solid var(--chip-line);
+  /* Curved like everything else here: the geometry follows the dunes behind
+     it, and a flat slab argues with the picture it sits on. */
+  border-radius: calc(20px * var(--round));
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  backdrop-filter: blur(calc(22px * var(--frost)));
+  box-shadow: 0 24px 60px -20px rgb(var(--shade) / 0.7);
+  overflow-y: auto;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sheet-when { font-size: 16px; color: var(--tint); }
+
+.sheet-shut {
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.3rem;
+}
+
+.sheet-shut:hover { color: var(--ink); }
+.sheet-shut:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; border-radius: calc(8px * var(--round)); }
+
+.sheet-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.sheet-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(14px * var(--round));
+  background: var(--chip-fill);
+}
+
+.sheet-deadline { border-color: color-mix(in oklab, var(--warn) 40%, var(--chip-line)); }
+.sheet-done { opacity: 0.75; }
+
+/* Large: this is the reading surface, not a list row. */
+.sheet-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sheet-from { font-size: 11px; color: var(--ink-3); overflow-wrap: anywhere; }
+.sheet-hint { font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+.sheet-bad { color: var(--bad-soft); }
+
+.sheet-act { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.sheet-act[hidden] { display: none; }
+
+.sheet-btn {
+  min-height: 32px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.sheet-btn:hover:not(:disabled) { color: var(--tint); border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.sheet-btn:disabled { opacity: 0.5; cursor: default; }
+.sheet-btn:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* Deleting is the one button here that cannot be undone by looking away, so
+   it is the one button that does not look like the others. */
+.sheet-drop:hover:not(:disabled) { color: var(--bad-soft); border-color: color-mix(in oklab, var(--bad-soft) 45%, transparent); }
+.sheet-save:hover:not(:disabled) { color: var(--tint); }
+
+.sheet-field {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(10px * var(--round));
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.sheet-field:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-veil, .sheet { animation: none; }
+  .sheet-btn { transition: none; }
+}
+
+/* ---- making a minion ----------------------------------------------------
+
+   Two screens in one dialog: what a minion proposed, then the place to change
+   it. The face sits beside the words on both, because the thing being decided
+   is a minion and a minion is a face before it is a record. */
+
+.hatch { width: min(620px, 100%); gap: 1rem; }
+.hatch-head { align-items: flex-start; }
+.hatch-head .sheet-hint { margin: 0.2rem 0 0; }
+
+.hatch-top { display: flex; gap: 1rem; align-items: flex-start; }
+.hatch-left { display: flex; flex-direction: column; gap: 0.6rem; align-items: center; flex: none; }
+
+/* The face as it will be in the family row -- the emoji on the minion's own
+   colour, at the size it is being judged at. */
+.hatch-face {
+  width: 74px;
+  height: 74px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--circle);
+  font-size: 34px;
+  line-height: 1;
+  /* Room for the generated mark, which is an svg rather than a glyph. */
+  padding: 12px;
+  background: color-mix(in oklab, var(--kin) 22%, transparent);
+  border: 2px solid var(--kin);
+  box-shadow: 0 0 24px -6px var(--kin);
+  transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out),
+              box-shadow 180ms var(--ease-out);
+}
+
+.hatch-swatch {
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: calc(7px * var(--round));
+  cursor: pointer;
+  padding: 0;
+}
+
+.hatch-face svg { width: 100%; height: 100%; color: var(--kin); }
+
+.hatch-swatch[aria-pressed="true"] { border-color: var(--ink); }
+.hatch-swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.hatch-lines, .hatch-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.hatch-name { font-size: 17px; color: var(--ink); }
+
+.hatch-line { display: flex; gap: 0.5rem; align-items: baseline; }
+.hatch-key { flex: none; min-width: 82px; font-size: 11.5px; color: var(--ink-3); }
+.hatch-said { font-size: 13.5px; line-height: 1.75; color: var(--ink-2); overflow-wrap: anywhere; }
+
+.hatch-field { display: flex; flex-direction: column; gap: 0.2rem; }
+.hatch-field .hatch-key { min-width: 0; }
+.hatch-act { margin-top: 0.2rem; }
+
+/* Under the notebook's own width the two columns stop being two columns. */
+@media (max-width: 560px) {
+  .hatch-top { flex-direction: column; align-items: stretch; }
+  .hatch-left { flex-direction: row; align-items: center; }
+}
+
+@media (prefers-reduced-motion: reduce) { .hatch-face { transition: none; } }
+
+/* ---- a minion still on the bench ---------------------------------------
+
+   Half made and half made look the same from outside, which is why this
+   exists at all: the difference is the whole of whether the minion works. */
+
+/* Unfinished, said by the edge.
+
+   It was a badge: a fifteen pixel disc in the corner of a thirty-four pixel
+   face, with a spanner drawn inside it. At that size the spanner is three
+   strokes of nothing and what is actually on screen is a small pale circle
+   sitting on top of the drawing, which reads as a strange circle over
+   the minion.
+
+   A dashed ring says the same thing without covering anything, and it is the
+   language this panel already uses for provisional: the voice it fell back to
+   on its own wears a dashed edge for the same reason. */
+
+.kin-draft {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--ink-3) 75%, transparent);
+}
+
+/* The way back, next to the name. On the name rather than on the face,
+   because the face in the row is thirty pixels of drawing and a second
+   control inside it would be a target nobody can hit. */
+.name-finish {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--chip-line);
+  border-radius: var(--pill);
+  background: var(--chip-fill);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.name-finish:hover { color: var(--tint); border-color: color-mix(in oklab, var(--tint) 45%, transparent); }
+.name-finish:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.name-finish[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .name-finish { transition: none; } }
+
+/* ---- picking a colour, and asking for a shape ---------------------------
+
+   The eight suggestions were eight. This is the sheet a drawing program
+   gives you: every hue at every level, a picker for anything not on it, and a
+   box to type a code into when the answer is already known. */
+
+.hatch-colour { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.hatch-sheet {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+}
+
+.hatch-swatch {
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: calc(3px * var(--round));
+  cursor: pointer;
+  padding: 0;
+  min-width: 0;
+}
+
+.hatch-swatch[aria-pressed="true"] {
+  /* Two rings, light over dark, so the chosen cell is found whatever colour
+     it is: a single white ring vanishes on white and a dark one on black. */
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px rgb(var(--shade));
+  position: relative;
+  z-index: 1;
+}
+
+.hatch-swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+
+.hatch-colour-row { display: flex; gap: 0.4rem; align-items: center; }
+
+.hatch-pick {
+  flex: none;
+  width: 38px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(9px * var(--round));
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.hatch-hex { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }
+
+.hatch-face { position: relative; }
+
+
+/* ---- scrollbars --------------------------------------------------------
+
+   Windows draws a scrollbar in the colours of the operating system, which
+   here meant a pale grey trough down the side of a black window every time a
+   list was long enough to scroll. It was the one part of the
+   panel nobody had styled, and it announced itself in every notebook, file
+   list and shelf.
+
+   So it is written once, at the root, for everything. Thin, no trough, and a
+   thumb that carries the minion's own `--tint` at low strength -- which means
+   it changes colour with whoever is being talked to, like the marks and the
+   rings do. It brightens under the pointer and stays out of the way
+   otherwise; a scrollbar is a position indicator first and a control second.
+
+   Both syntaxes on purpose: `scrollbar-width`/`scrollbar-color` is the
+   standard one and the only one Firefox reads, `::-webkit-scrollbar` is what
+   this window actually runs on and the only one that can round the thumb. */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--tint) 30%, var(--line-strong))
+                   transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner { background: transparent; }
+
+*::-webkit-scrollbar-thumb {
+  /* The border is padding in disguise: `background-clip: padding-box` keeps
+     the paint off it, so the thumb reads as a 6px pill floating in a 10px
+     gutter rather than a bar wedged against the edge. */
+  background: color-mix(in oklab, var(--tint) 26%, var(--line-strong));
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: var(--pill);
+  transition: background-color 200ms ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--tint) 58%, var(--line-strong));
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: color-mix(in oklab, var(--tint) 78%, var(--line-strong));
+  background-clip: padding-box;
+}
+
+
+/* ---- the way in --------------------------------------------------------
+
+   What the panel used to do on launch was appear, all at once, fully formed.
+   An opening is worth having because
+   this window is not a document, it is a room: something is in it, and there
+   should be a moment of arriving rather than of being already there.
+
+   The order is the order of the sentence the panel is saying:
+
+     the ground the background bloom opens from the middle
+     the world the dust gathers, slightly oversized, and settles
+     the name who you are talking to
+     the corners the family on the left, the controls on the right
+     the family each minion, one after another, left to right
+
+   Nothing here fades a thing *out* of the way first: every element starts at
+   its final place and travels a few pixels, so the layout never moves under
+   the eye. `both` fill on every one, so a browser that never runs the JS that
+   takes the class off still ends with everything visible.
+
+   `body.boot` is written into the HTML rather than added by script: the class
+   has to be on the element in the first paint, and script runs after it. */
+
+@keyframes boot-bloom {
+  from { opacity: 0; transform: scale(1.12); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes boot-rise {
+  from { opacity: 0; transform: translateY(9px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes boot-from-left {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes boot-from-right {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes boot-pop {
+  from { opacity: 0; transform: scale(0.72); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* The ground opens from the middle.
+
+   The gradient is the same one `body` carries all the time -- it is simply
+   drawn on a pseudo-element for the length of the opening so it can be scaled
+   and faded, which the body's own background cannot be without taking the
+   whole page with it. `body` goes flat underneath for those twelve hundred
+   milliseconds; when the class comes off, its gradient returns and this
+   disappears, and the two states are the same picture. */
+body.boot { background: var(--bg); }
+
+body.boot .stage::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  /* Behind everything. `.stage` sets no stacking context of its own, so a
+     negative layer here lands above the page canvas and below the dust. */
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 8%, var(--sky-rest) 0%, var(--bg) 62%);
+  animation: boot-bloom 1500ms var(--ease-out) both;
+}
+
+/* The world is NOT animated here.
+
+   It was: the canvas faded in a shade too large and settled. That did not
+   work, because it was a picture of a scene arriving rather
+   than a scene arriving -- scaling a canvas moves the horizon, the crests and
+   the sphere together as one flat image, which is the one thing a landscape
+   never does. The opening now happens inside the scene, in ui/scene.js: the
+   ground unrolls away from the camera towards the horizon, and the sphere
+   climbs up out of the basin into its place. */
+
+/* The scrim over the landscape comes up with it, or the words sit on nothing
+   for a second and then on lit rock.
+
+   `backwards`, not `both`: this element's resting opacity is 0.62 and it goes
+   to 1 while a minion speaks. A forwards fill would pin it at whatever the
+   keyframe ended on and the speaking state would never show again. Backwards
+   holds the from-state through the delay and then hands the property back. */
+@keyframes boot-scrim { from { opacity: 0; } to { opacity: 0.62; } }
+body.boot .stage.webgl::before {
+  animation: boot-scrim 1500ms var(--ease-out) 60ms backwards;
+}
+
+/* The sphere, when there is no WebGL and the flat disc is the picture. */
+body.boot .stage.flat .presence { animation: boot-pop 950ms var(--ease-out) 180ms both; }
+
+/* The chrome follows the scene rather than keeping its own pace: the opening
+   was cut roughly in half and these move with it, or the corners would still
+   be sliding in after the sphere had finished forming. Halved again
+   with OPENING_SPEED in ui/scene.js -- every duration and delay here, so the
+   order they arrive in is the same and only the length changed. */
+body.boot .name       { animation: boot-rise 850ms var(--ease-out) 240ms both; }
+body.boot .family-row { animation: boot-from-left 950ms var(--ease-out) 320ms both; }
+body.boot .tools      { animation: boot-from-right 950ms var(--ease-out) 320ms both; }
+
+/* The family is NOT animated here, and that is the fix rather than an
+   omission. `.kin` already has an arrival of its own -- `kin-arrive`, staggered
+   by `--rank`, written when the row was built. A `body.boot.kin` rule on top
+   of it did two wrong things at once: it outranked that rule while the class
+   was on, and then, when app.js took the class off at 3.4s, the animation-name
+   changed back and the browser started `kin-arrive` from zero. You saw the
+   row arrive, sit still for two seconds, and arrive again. One arrival, and it
+   is the one the row already owned. */
+
+/* An opening is the most skippable thing in a program. Set to reduced motion,
+   it becomes one short fade for the whole page and nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  body.boot .stage::after,
+  body.boot .stage.flat .presence,
+  body.boot .name,
+  body.boot .family-row,
+  body.boot .tools {
+    animation: boot-fade 840ms ease both;
+    animation-delay: 0ms;
+  }
+  /* Its own line for the same reason as above: it must not be left pinned. */
+  body.boot .stage.webgl::before {
+    animation: boot-scrim 840ms ease backwards;
+    animation-delay: 0ms;
+  }
+  @keyframes boot-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Readable status and notebook states, without changing the scene. */
+.minion-field, .state-label {
+  position: relative; z-index: 1; margin: 0; max-width: 90vw;
+  text-align: center; color: var(--ink-2); font-size: .82rem;
+  text-shadow: 0 1px 6px var(--bg);
+}
+.state-label { padding: 5px 12px; border-radius: calc(12px * var(--round)); background: var(--surface); }
+.book-message { padding: 24px 18px; color: var(--ink-2); line-height: 1.8; text-align: center; }
+.book-message button { color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: calc(8px * var(--round)); padding: 8px 14px; cursor: pointer; }
+.book-message button:focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
+#book-open, #write, #voice-mode { color: var(--ink-2); }
+
+#book-open, #write, #voice-mode { width: auto; min-width: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 10px; font: inherit; font-size: .8rem; }
+@media (max-width: 760px) {
+  .tools { top: 5.1rem; right: .75rem; gap: .4rem; }
+  .book { top: 10.6rem; }
+  .family-row { max-width: calc(100vw - 24px); }
+}
+
+
+/* Workspace: the notebook open, one section at a time, with the typing box under it at its width. */
+.workspace-open .book { bottom: 8rem; background: var(--surface); }
+.workspace-open .stage > .say {
+  position: fixed; bottom: 1.1rem; right: 1.1rem;
+  width: min(var(--book-wide), 52vw, calc(100vw - 2.2rem)); z-index: 8;
+}
+.workspace-open .stage > .ask {
+  position: fixed; bottom: 5rem; right: 1.1rem;
+  max-width: calc(100vw - 2.2rem); z-index: 10;
+  background: var(--surface); border: 1px solid var(--tint);
+  border-radius: calc(16px * var(--round)); padding: 1rem;
+}
+/* Narrow windows: the page takes the width it needs, not the whole screen, until the screen is small. */
+@media (max-width: 1049px) {
+  .workspace-open .book { top: 11.5rem; width: min(var(--book-wide), 70vw); max-width: calc(100vw - 2.2rem); }
+  .workspace-open .stage > .say { width: min(var(--book-wide), 70vw, calc(100vw - 2.2rem)); }
+}
+@media (max-width: 760px) {
+  .workspace-open .book, .workspace-open .stage > .say { width: calc(100vw - 2.2rem); max-width: none; }
+  .workspace-open .book-grip { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book, .book-body > :not([hidden]) { animation: none; transition: none; }
+}
+
+.task-record { border-bottom: 1px solid var(--chip-line); padding: .8rem 0; }
+.task-record summary { cursor: pointer; color: var(--ink); overflow-wrap: anywhere; }
+.task-result { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
+.task-record p { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+/* One task's cancel: the button under its detail, and what the service said about it. */
+.task-record .task-cancel { margin: .4rem 0; }
+.task-record .task-cancel-note { color: var(--ink); }
+.book-tabs { flex-wrap: wrap; }
+.book-tab { min-width: 4.5rem; }
+.workspace-actions { display: flex; gap: .4rem; flex-wrap: wrap; } .task-page textarea { width: 100%; min-height: 5rem; resize: vertical; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--chip-line); border-radius: calc(8px * var(--round)); padding: .6rem; } .task-page form[hidden] { display: none; }
+@media (max-width: 1049px) { .workspace-open .book { top: 14rem; } } @media (max-height: 600px) { .workspace-open .tools { display: none; } .workspace-open .book { top: 5rem; bottom: 5.5rem; } }
+
+/* ---- the settings window (ui/settings.js, rebuilt) ---------------------------
+
+   Sections down the side, one open at a time, each option a row: its name and one line
+   on the right, the control on the left. Built from the panel's own tokens so every theme
+   paints it; the surface is near-opaque because this is reading, not decoration. */
+.settings-veil { z-index: 70; }
+.settings {
+  width: min(920px, 100%);
+  height: min(640px, calc(100vh - 3rem));
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border: 1px solid var(--chip-line);
+  border-radius: calc(22px * var(--round));
+  background: color-mix(in oklab, var(--surface) 96%, transparent);
+  backdrop-filter: blur(calc(24px * var(--frost)));
+  box-shadow: 0 30px 80px -24px rgb(var(--shade) / 0.75);
+  overflow: hidden;
+}
+.settings-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  padding: 1.15rem 1.4rem 1rem;
+  border-bottom: 1px solid var(--chip-line);
+}
+.settings-title { margin: 0; font-size: 19px; font-weight: 650; color: var(--ink); }
+.settings-close {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+  border-radius: calc(10px * var(--round)); border: 1px solid transparent; background: transparent;
+  color: var(--ink-3); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.settings-close:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.settings-close:focus-visible, .settings-tab:focus-visible, .settings-switch:focus-visible,
+.settings-button:focus-visible, .settings-link:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+.settings-frame { display: grid; grid-template-columns: 210px 1fr; min-height: 0; }
+.settings-nav {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: .9rem .6rem;
+  border-inline-end: 1px solid var(--chip-line);
+  overflow-y: auto;
+}
+.settings-tab {
+  display: flex; align-items: center; gap: .6rem;
+  width: 100%; padding: .55rem .7rem;
+  border: 0; border-radius: calc(10px * var(--round)); background: transparent;
+  color: var(--ink-2); font: inherit; font-size: 14px; text-align: start; cursor: pointer;
+}
+.settings-tab svg { flex: none; color: var(--ink-3); }
+.settings-tab:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+.settings-tab[aria-selected="true"] { background: color-mix(in oklab, var(--tint) 16%, transparent); color: var(--ink); }
+.settings-tab[aria-selected="true"] svg { color: var(--tint); }
+
+.settings-main { overflow-y: auto; padding: 1.2rem 1.5rem 1.4rem; min-height: 0; }
+.settings-pane[hidden] { display: none; }
+.settings-pane { display: flex; flex-direction: column; gap: .9rem; }
+.settings-pane-title { margin: 0; font-size: 16px; font-weight: 650; color: var(--ink); }
+.settings-pane-lead { margin: .25rem 0 0; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+.settings-group-title { margin: .4rem 0 -.3rem; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+
+.settings-group {
+  border: 1px solid var(--chip-line);
+  border-radius: calc(14px * var(--round));
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+.settings-group:empty { display: none; }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.2rem;
+  min-height: 3.6rem; padding: .7rem 1rem;
+}
+.settings-row[hidden] { display: none; }
+.settings-row + .settings-row { border-top: 1px solid var(--chip-line); }
+.settings-row-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1 1 auto; }
+.settings-row-name { font-size: 14px; color: var(--ink); }
+.settings-row-desc { font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
+.settings-row-desc:empty { display: none; }
+/* The beside a name (rule): no line under a row; the words open in a small
+   window (.help-box, layout.css). */
+.settings-help {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; margin-inline-start: 7px; padding: 0;
+  vertical-align: 1px; border-radius: var(--circle); font: inherit; font-size: 10.5px; line-height: 1; cursor: pointer;
+  border: 1px solid var(--chip-line); background: none; color: var(--ink-3); transition: color .18s, border-color .18s;
+}
+.settings-help:hover, .settings-help[aria-expanded="true"] { color: var(--tint); border-color: color-mix(in oklab, var(--tint) 55%, transparent); }
+.settings-help:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.settings-row-control { display: flex; align-items: center; gap: .6rem; flex: none; }
+.settings-value { font-size: 13px; color: var(--ink-2); }
+/* The panel's own menus, sized for a form rather than for the corner they came from. */
+.settings-row-control .menu-trigger { min-width: 11rem; height: 34px; justify-content: space-between; border-radius: calc(10px * var(--round)); padding-inline: .75rem; font-size: 13px; }
+.settings-value[hidden] { display: none; }
+.settings-mono { font-family: ui-monospace, Consolas, monospace; letter-spacing: .02em; }
+
+.settings-mark { min-width: 4.6rem; font-size: 12px; color: var(--ink-3); opacity: 0; transition: opacity 200ms ease; text-align: end; }
+.settings-mark.on { opacity: 1; }
+.settings-mark.ok { color: color-mix(in oklab, var(--good) 80%, var(--ink)); }
+/* An icon button in a settings row (the error report's copy). */
+.settings-icon-button {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--chip-line);
+  border-radius: calc(9px * var(--round)); background: transparent; color: var(--ink-2); cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, transform 140ms ease-out;
+}
+.settings-icon-button:hover { color: var(--ink); border-color: var(--line-strong); }
+.settings-icon-button:active { transform: scale(.97); }
+.settings-icon-button:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.settings-mark.bad { color: color-mix(in oklab, var(--bad) 85%, var(--ink)); }
+
+/* A row's secondary action: an icon, its word in the tip (accounts). 28px, 15px icon -- the family size. */
+.settings-icon-btn { inline-size: 28px; block-size: 28px; padding: 0; display: inline-grid; place-items: center; border: 1px solid transparent; border-radius: var(--pill); background: none; color: var(--ink-2); cursor: pointer; text-decoration: none; transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease; }
+.settings-icon-btn:hover { color: var(--ink); border-color: var(--chip-line); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.settings-icon-btn:active { transform: scale(.94); }
+.settings-icon-btn:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+/* Accounts: a drawn mark before the
+   engine's name, the state as the row's quiet line, and outline buttons in the panel's own style.
+   Logging out is red at rest, not only on hover. */
+.settings-account .settings-row-name { display: inline-flex; align-items: center; gap: 10px; }
+.settings-account-logo { flex: none; color: var(--ink); }
+.settings-account-logo[data-brand="claude"] { color: var(--brand-claude); }
+.settings-account .settings-row-desc { padding-inline-start: 32px; }
+.settings-account-actions { display: flex; align-items: center; gap: 6px; }
+.settings-account-btn { display: inline-flex; align-items: center; gap: 7px; block-size: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: calc(10px * var(--round)); background: rgba(var(--glint), .02); color: var(--ink-2); font: inherit; font-size: 12.5px; line-height: 1; white-space: nowrap; cursor: pointer; transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms ease; }
+.settings-account-btn:hover { color: var(--ink); border-color: var(--chip-line); background: rgba(var(--glint), .05); }
+.settings-account-btn:active { transform: scale(.97); }
+.settings-account-btn:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.settings-account-btn.out { color: var(--bad-soft); border-color: color-mix(in oklab, var(--bad) 40%, transparent); background: color-mix(in oklab, var(--bad) 7%, transparent); }
+.settings-account-btn.out:hover { color: var(--bad-soft); border-color: color-mix(in oklab, var(--bad) 60%, transparent); background: color-mix(in oklab, var(--bad) 13%, transparent); }
+/* the account's email under its plan: its own direction inside the Arabic page */
+.settings-account-who { unicode-bidi: isolate; font-size: 11.5px; color: var(--ink-3); letter-spacing: .01em; }
+.settings-account-btn.out:focus-visible { outline-color: var(--bad); }
+.settings-account-btn:disabled { opacity: .5; cursor: default; }
+/* The user's own key: the field is the row's control while a key is being given, in
+   the buttons' height and line; what is typed is left to right and never shown. */
+.settings-key-input { inline-size: 15rem; max-inline-size: 42vw; block-size: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: calc(10px * var(--round)); background: rgba(var(--glint), .03); color: var(--ink); font: inherit; font-size: 12.5px; direction: ltr; transition: border-color 140ms ease; }
+.settings-key-input:hover { border-color: var(--chip-line); }
+.settings-key-input:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.settings-key[data-state="bad"] .settings-row-desc { color: color-mix(in oklab, var(--bad) 85%, var(--ink)); }
+/* The agents' folder: a path is long, so its field is wider and the shown path may break anywhere. */
+.settings-home-input { inline-size: auto; max-inline-size: none; flex: 1 1 12rem; min-inline-size: 0; }
+.settings-home:is([data-state="wait"], [data-state="bad"]) { flex-wrap: wrap; }
+.settings-home:is([data-state="wait"], [data-state="bad"]) .settings-row-text { flex-basis: 100%; }
+.settings-home:is([data-state="wait"], [data-state="bad"]) :is(.settings-row-control, .settings-account-actions) { flex: 1 1 auto; min-inline-size: 0; }
+.settings-home .settings-row-desc { overflow-wrap: anywhere; }
+/* Bringing things over from Hermes: a panel under its row, lines of ticks. */
+.settings-hermes { display: grid; gap: .6rem; padding: .2rem 0 .9rem; }
+.settings-hermes[hidden] { display: none; }
+.settings-hermes-folder[hidden] { display: none; }
+.settings-hermes-found[hidden] { display: none; }
+.settings-hermes-check[hidden] { display: none; }
+.settings-hermes-folder { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.settings-hermes-label { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.settings-hermes-found { display: grid; gap: .45rem; }
+.settings-hermes-found:empty { display: none; }
+.settings-hermes-heading, .settings-hermes-left { margin: .3rem 0 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.settings-hermes-check { display: grid; grid-template-columns: auto 1fr; column-gap: .55rem; align-items: center; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.settings-hermes-check input { margin: 0; accent-color: var(--tint); }
+.settings-hermes-check.off { opacity: .55; cursor: default; }
+.settings-hermes-note { grid-column: 2; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+.settings-hermes-found > .settings-account-btn { justify-self: start; margin-top: .3rem; }
+.settings-badge {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 .6rem;
+  border-radius: var(--pill); font-size: 12px; white-space: nowrap;
+  border: 1px solid var(--chip-line); color: var(--ink-2);
+}
+.settings-badge.ok { color: color-mix(in oklab, var(--good) 85%, var(--ink)); border-color: color-mix(in oklab, var(--good) 35%, var(--chip-line)); background: color-mix(in oklab, var(--good) 10%, transparent); }
+
+.settings-switch {
+  position: relative; width: 42px; height: 24px; flex: none;
+  border-radius: var(--pill); border: 1px solid var(--line-strong);
+  background: color-mix(in oklab, var(--ink) 10%, transparent); cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.settings-switch-knob {
+  position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px;
+  border-radius: var(--circle); background: var(--ink-2);
+  transition: inset-inline-start 180ms var(--ease-out), background 180ms ease;
+}
+.settings-switch[aria-checked="true"] { background: color-mix(in oklab, var(--tint) 55%, transparent); border-color: var(--tint); }
+.settings-switch[aria-checked="true"] .settings-switch-knob { inset-inline-start: 20px; background: var(--ink); }
+
+.settings-callout {
+  margin: 0; padding: .75rem .95rem; border-radius: calc(12px * var(--round));
+  font-size: 12.5px; line-height: 1.75; color: var(--ink-2);
+  border: 1px solid var(--chip-line); background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.settings-callout.warn { border-color: color-mix(in oklab, var(--caution) 45%, var(--chip-line)); background: color-mix(in oklab, var(--caution) 9%, transparent); color: var(--ink); }
+
+.settings-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.settings-status:empty, .settings-status[hidden] { display: none; }
+.settings-status.warn, .settings-status.bad { padding: .7rem .9rem; border-radius: calc(12px * var(--round)); border: 1px solid var(--chip-line); color: var(--ink); }
+.settings-status.warn { border-color: color-mix(in oklab, var(--caution) 45%, var(--chip-line)); background: color-mix(in oklab, var(--caution) 9%, transparent); }
+.settings-status.bad { border-color: color-mix(in oklab, var(--bad) 45%, var(--chip-line)); background: color-mix(in oklab, var(--bad) 9%, transparent); }
+.settings-button {
+  height: 30px; padding: 0 .8rem; border-radius: calc(9px * var(--round)); font: inherit; font-size: 13px; cursor: pointer;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong);
+}
+.settings-button:hover { border-color: var(--tint); }
+
+.settings-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .65rem 1.4rem; border-top: 1px solid var(--chip-line);
+  font-size: 12px; color: var(--ink-3);
+}
+.settings-link { border: 0; background: none; padding: .2rem .3rem; border-radius: calc(6px * var(--round)); font: inherit; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+.settings-link:hover { color: var(--ink); text-decoration: underline; }
+
+@media (max-width: 720px) {
+  .settings { height: calc(100vh - 2rem); border-radius: calc(18px * var(--round)); }
+  .settings-frame { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .settings-nav { flex-direction: row; overflow-x: auto; border-inline-end: 0; border-bottom: 1px solid var(--chip-line); padding: .5rem; }
+  .settings-tab { width: auto; flex: none; white-space: nowrap; }
+  .settings-main { padding: 1rem; }
+  .settings-row { flex-wrap: wrap; gap: .6rem; }
+  .settings-row-control { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings { animation: none; }
+  .settings-switch, .settings-switch-knob, .settings-mark { transition: none; }
+}
+
+/* ---- the notices at the top centre (ui/notices.js) --------------------------------
+
+   A small capsule, in the corners'
+   chip language: a hairline, the minion's colour in one dot, one line of words. Several at once keep
+   the stack's motion -- one capsule in front, the others' edges showing, taking turns, the front one
+   pulling back -- but the edges show ABOVE the front capsule, not below it, so the stack
+   grows up into the space over it and never reaches down over the page.
+
+   The place in the stack is one number, --pos; the transform is computed from it, and a turn is a
+   transition to the new number, so a turn mid-entrance is retargeted rather than restarted. */
+.notices {
+  position: fixed; top: .9rem; left: 50%; transform: translateX(-50%);
+  z-index: 40; display: flex; flex-direction: column; align-items: center;
+  width: min(26rem, calc(100vw - 2rem));
+  --notice-ease: cubic-bezier(.23, 1, .32, 1);
+}
+.notices[hidden], .notices [hidden] { display: none !important; }
+.notices-stack {
+  /* As wide as its widest capsule, and every capsule that wide: edges behind line up with the front. */
+  display: grid; justify-items: stretch; width: max-content; max-width: 100%; cursor: pointer; outline: none;
+  padding-top: 9px;
+  transition: padding-top 240ms var(--notice-ease);
+}
+.notices:not(.many) .notices-stack { padding-top: 0; }
+.notices.held.many .notices-stack { padding-top: 50px; }
+.notices-stack:focus-visible .notice-card.front { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+.notice-card {
+  --pos: 0; --_notice-step: 5px; --_notice-shrink: .045;
+  grid-area: 1 / 1; align-self: end;
+  position: relative; overflow: hidden; max-width: 100%;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem;
+  min-height: 34px; padding: .25rem .5rem .25rem .8rem;
+  border: 1px solid var(--chip-line); border-radius: var(--pill);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  backdrop-filter: blur(calc(14px * var(--frost)));
+  color: var(--ink-2); font-size: .8rem;
+  transform-origin: bottom center;
+  transform: translateY(calc(var(--pos) * var(--_notice-step) * -1)) scale(calc(1 - var(--pos) * var(--_notice-shrink)));
+  opacity: clamp(0, calc(3 - var(--pos)), 1);
+  filter: none;
+  transition: opacity 280ms var(--notice-ease), transform 420ms var(--notice-ease), filter 280ms var(--notice-ease),
+              background-color 280ms ease, border-color 150ms ease;
+}
+.notice-card.front:hover { border-color: var(--line-strong); }
+/* Held: the ones behind fan out far enough to read what they are doing. */
+.notices.held .notice-card { --_notice-step: 25px; --_notice-shrink: .03; }
+.notices.held .notice-card:not(.front) > :not(.notice-bar) { opacity: .6; }
+.notice-card:not(.front) {
+  pointer-events: none;
+  background: color-mix(in oklab, var(--surface) 88%, var(--ink) 5%);
+}
+.notice-card > * { transition: opacity 200ms ease; }
+.notice-card:not(.front) > :not(.notice-bar) { opacity: 0; }
+@starting-style {
+  .notice-card { opacity: 0; transform: translateY(-8px) scale(.97); filter: blur(2px); }
+}
+.notice-card.leaving {
+  opacity: 0; transform: translateY(-6px) scale(.96); pointer-events: none;
+  transition-duration: 220ms; transition-timing-function: ease-out;
+}
+
+/* The one dot. Its colour is the minion's; running, it breathes; asking, amber; gone wrong, red. */
+.notice-face {
+  position: relative; width: 7px; height: 7px; border-radius: var(--circle);
+  font-size: 0; color: transparent;
+  background: var(--notice-tint, var(--tint));
+}
+.notice-running .notice-face::after {
+  content: ''; position: absolute; inset: -4px; border-radius: var(--circle);
+  border: 1.5px solid var(--notice-tint, var(--tint));
+  animation: notice-ring 1.8s steps(54) infinite;   /* 30 a second: over frosted glass */
+}
+@keyframes notice-ring { from { opacity: .5; transform: scale(.7); } to { opacity: 0; transform: scale(1.35); } }
+.notice-bad .notice-face { background: var(--bad-soft); }
+.notice-ask .notice-face { background: var(--ask); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ask) 22%, transparent); }
+.notice-card.notice-ask { border-color: color-mix(in oklab, var(--ask) 40%, transparent); }
+.notice-reminder .notice-face { border-radius: calc(2px * var(--round)); }
+
+.notice-text { display: flex; align-items: baseline; gap: .45rem; min-width: 0; white-space: nowrap; }
+.notice-top { display: flex; align-items: baseline; min-width: 0; flex: 0 1 auto; }
+.notice-title, .notice-text b {
+  font-size: .8rem; font-weight: 500; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.notice-card .notice-when { display: none; }
+.notice-when { font-size: .7rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.notice-detail {
+  flex: 1 1 auto; min-width: 0; font-size: .74rem; color: var(--ink-3);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; text-align: start;
+}
+.notice-card .notice-detail::before { content: '· '; color: var(--ink-3); }
+.notice-detail:empty { display: none; }
+
+.notice-actions { display: flex; align-items: center; }
+.notice-go {
+  border: 1px solid var(--chip-line); border-radius: var(--pill); background: transparent;
+  padding: .22rem .65rem; font: inherit; font-size: .72rem; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  transition: color 150ms ease, border-color 150ms ease, transform 140ms ease-out;
+}
+.notice-go:hover { color: var(--ink); border-color: var(--line-strong); }
+/* The card's own decision (a newer engine): filled, so it reads as the thing to press. */
+.notice-act {
+  border: 0; border-radius: var(--pill); padding: .24rem .75rem; margin-inline-end: .35rem;
+  background: var(--tint); color: var(--on-tint); font: inherit; font-size: .72rem; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: transform 140ms ease-out, opacity 150ms ease;
+}
+.notice-act[hidden] { display: none; }
+.notice-act:active { transform: scale(.97); }
+.notice-act:disabled { opacity: .6; cursor: default; }
+.notice-act:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+/* Its quieter second choice, an icon with its words in the tooltip. */
+.notice-also {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; margin-inline-end: .3rem;
+  border: 1px solid var(--chip-line); border-radius: var(--circle); background: transparent;
+  color: var(--ink-2); cursor: pointer; transition: color 150ms ease, border-color 150ms ease, transform 140ms ease-out;
+}
+.notice-also[hidden] { display: none; }
+.notice-also:hover { color: var(--ink); border-color: var(--line-strong); }
+.notice-also:active { transform: scale(.97); }
+.notice-also:disabled { opacity: .6; cursor: default; }
+.notice-also:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.notice-go:disabled { opacity: .6; cursor: default; }
+.notice-go:active, .notices-pill:active { transform: scale(.97); }
+.notice-go:focus-visible, .notice-close:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.notice-close {
+  width: 20px; height: 20px; border: 0; border-radius: var(--circle); background: transparent;
+  color: var(--ink-3); font: inherit; font-size: 14px; line-height: 1; cursor: pointer;
+  transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.notice-close:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 8%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .notice-close { opacity: 0; }
+  .notice-card:hover .notice-close, .notice-close:focus-visible { opacity: 1; }
+}
+
+.notice-bar {
+  position: absolute; inset-inline: 14px; bottom: 0; height: 2px; border-radius: calc(2px * var(--round)); overflow: hidden;
+  background: color-mix(in oklab, var(--notice-tint, var(--tint)) 14%, transparent);
+}
+.notice-bar-fill {
+  display: block; height: 100%; background: var(--notice-tint, var(--tint));
+  transform-origin: right; transform: scaleX(0);
+  transition: transform 500ms var(--notice-ease);
+}
+/* A step with no share to count (npm's download, the install, the check): a short piece moving across. */
+.notice-bar.sweep .notice-bar-fill {
+  width: 30%; transform: none; transition: none;
+  animation: notice-sweep 1.4s steps(28) infinite;      /* 20 a second, not every screen frame */
+}
+@keyframes notice-sweep {      /* logical: right to left in Arabic, left to right in English */
+  from { margin-inline-start: -30%; }
+  to { margin-inline-start: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice-bar.sweep .notice-bar-fill { animation: none; width: 100%; opacity: .45; }
+}
+
+/* Nothing up, something happened: the capsule that opens the list. */
+.notices-pill {
+  display: inline-flex; align-items: center; gap: .5rem; max-width: 100%;
+  min-height: 30px; padding: .2rem .8rem .2rem .65rem;
+  border: 1px solid var(--chip-line); border-radius: var(--pill);
+  background: color-mix(in oklab, var(--surface) 82%, transparent); backdrop-filter: blur(calc(14px * var(--frost)));
+  color: var(--ink-3); font: inherit; font-size: .75rem; cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, transform 140ms ease-out;
+}
+.notices-pill:hover { color: var(--ink); border-color: var(--line-strong); }
+.notices-pill:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.notices-dot, .notice-mark { width: 7px; height: 7px; flex: none; border-radius: var(--circle); background: var(--notice-tint, var(--tint)); }
+.notices-said { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notices-count {
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: var(--pill);
+  display: grid; place-items: center; font-size: .66rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--on-tint-alt); background: var(--tint);
+}
+
+.notices-panel {
+  margin-top: .45rem; width: 100%;
+  padding: .35rem; border: 1px solid var(--chip-line); border-radius: calc(16px * var(--round));
+  background: color-mix(in oklab, var(--surface) 90%, transparent); backdrop-filter: blur(calc(18px * var(--frost)));
+  box-shadow: 0 14px 34px -18px rgb(0 0 0 / .6);
+  transform-origin: top center;
+}
+.notices-head { display: flex; align-items: center; justify-content: space-between; padding: .35rem .55rem .45rem; }
+.notices-head b { font-size: .8rem; color: var(--ink-2); font-weight: 600; }
+.notices-clear { border: 0; background: none; font: inherit; font-size: .72rem; color: var(--ink-3); cursor: pointer; }
+.notices-clear:hover { color: var(--ink); }
+.notices-list { display: flex; flex-direction: column; gap: .15rem; max-height: min(60vh, 26rem); overflow-y: auto; }
+.notice {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem;
+  padding: .55rem .6rem; border-radius: calc(.85rem * var(--round));
+}
+.notice + .notice { border-top: 1px solid var(--chip-line); border-radius: 0; }
+.notice-bad .notice-mark { background: var(--bad-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-running .notice-face::after { animation: none; opacity: .5; transform: none; }
+  .notice-card, .notice-card.leaving { filter: none; transition-property: opacity; }
+  .notice-card.leaving { transform: translateY(calc(var(--pos) * var(--_notice-step))) scale(calc(1 - var(--pos) * var(--_notice-shrink))); }
+  @starting-style { .notice-card { transform: none; filter: none; } }
+}
+
+/* The calendar's scope: this minion, or everyone. Two words in one capsule, like the ear's. */
+.cal-scope { display: inline-flex; border: 1px solid var(--chip-line); border-radius: var(--pill); padding: 2px; margin-inline-start: auto; }
+.cal-scope-btn { border: 0; background: transparent; color: var(--ink-3); font: inherit; font-size: .72rem; padding: .15rem .55rem; border-radius: var(--pill); cursor: pointer; }
+.cal-scope-btn[aria-pressed="true"] { color: var(--ink); background: color-mix(in oklab, var(--tint) 22%, transparent); }
+.cal-scope-btn:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
+.cal-who { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; color: var(--ink-2); white-space: nowrap; }
+.cal-who::before { content: ""; width: 6px; height: 6px; border-radius: var(--circle); background: var(--who); }
+
+
+#voice-mode .voice-off { display: none; }
+#voice-mode[aria-pressed="false"] .voice-waves { display: none; }
+#voice-mode[aria-pressed="false"] .voice-off { display: inline; }
+
+/* Save and apply the look together: picks wait here instead of changing the room one by one. */
+.settings-savebar {
+  position: sticky; bottom: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: flex-end; gap: .5rem;
+  margin-top: .8rem; padding: .7rem 0 .2rem;
+  background: linear-gradient(to top, var(--surface) 70%, transparent);
+}
+.settings-savebar-hint { margin-inline-end: auto; font-size: 12.5px; color: var(--ink-2); }
+.settings-button.settings-primary { color: var(--on-tint-alt); background: var(--tint); border-color: var(--tint); font-weight: 600; }
+.settings-button.settings-primary:hover { filter: brightness(1.08); }
+.settings-button:disabled { opacity: .45; cursor: default; filter: none; }
+.settings-mark.warn { color: color-mix(in oklab, var(--caution) 80%, var(--ink)); }
+
+/* The user's words while they are still saying them: the same line, not yet certain. */
+.note-draft { opacity: 0.62; }
+/* Words still being written: no copy or listen on half a reply. */
+.note-writing .note-actions { display: none; }
+
+/* A model the account does not pay for yet (model_list.locked): seen, not chosen.
+   Dimmed rather than hidden, and the one live thing on the row is the mark that says why. */
+.menu-option.menu-locked {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: default;
+}
+.menu-option.menu-locked .menu-name { color: var(--ink-3); }
+.menu-why {
+  margin-inline-start: auto;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--warn) 55%, transparent);
+  border-radius: var(--circle);
+  background: color-mix(in oklab, var(--warn) 10%, transparent);
+  color: var(--warn);
+  font: 700 10px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease;
+}
+.menu-why:hover { background: color-mix(in oklab, var(--warn) 24%, transparent); }
+.menu-why:active { transform: scale(.92); }
+.menu-why:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+
+.credit-sheet { width: min(480px, 100%); }
+.credit-body { display: flex; flex-direction: column; gap: 0.55rem; }
+.credit-heading { margin: 0.3rem 0 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+.credit-text { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.credit-plan { color: var(--warn); }
+.credit-steps { margin: 0; padding-inline-start: 1.3rem; display: flex; flex-direction: column; gap: 0.35rem;
+  font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.credit-go { align-self: flex-start; margin-top: 0.4rem; }

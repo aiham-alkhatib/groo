@@ -1,0 +1,10 @@
+{
+  "_about": "Words that name a secret: a profile entry holding one is refused (profile_memory.refused). Matched case-blind, as whole words where the script has word edges. Data, not sentences to translate.",
+  "words": ["password", "passwort", "kennwort", "passcode", "pin", "iban", "كلمة السر", "كلمة المرور", "الرقم السري", "رمز الدخول"],
+  "_about_negations": "Words that turn a clause around (profile_memory.grounded): a span of the user's words that leaves one of these out of its own clause is not what they said -- «accept unpaid work» out of «I do not accept unpaid work». Single whole words after the check's own folding; «t» is what is left of «don't» once the apostrophe goes. Data, not sentences to translate.",
+  "negations": ["not", "no", "never", "t", "nt", "cannot", "dont", "doesnt", "didnt", "cant", "wont", "isnt", "arent", "wasnt", "werent", "shouldnt", "wouldnt", "couldnt", "without", "neither", "nor", "none", "nobody", "nothing",
+                "nicht", "kein", "keine", "keinen", "keinem", "keiner", "keines", "nie", "niemals", "ohne", "weder", "nichts",
+                "ما", "وما", "فما", "مش", "ومش", "مو", "ومو", "مب", "لا", "ولا", "فلا", "لم", "ولم", "لن", "ولن", "ليس", "وليس", "ليست", "لست", "مانو", "ماني", "مانك", "مانا", "مافي", "بلا", "بدون", "وبدون"],
+  "_about_turns": "Words a clause ends at, as a comma ends one: in «I don't want office work but remote is fine», «remote is fine» is theirs, and the «don't» belongs to the clause before.",
+  "turns": ["but", "however", "aber", "sondern", "لكن", "ولكن", "بينما"]
+}

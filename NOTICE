@@ -1,0 +1,40 @@
+Groo
+Copyright 2026 The Groo authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party material shipped in this repository
+-------------------------------------------------------------------------------
+
+xterm.js (ui/vendor/xterm/)
+  Copyright (c) 2017-2019, The xterm.js authors
+  Copyright (c) 2014-2016, SourceLair Private Company
+  Copyright (c) 2012-2013, Christopher Jeffrey
+  MIT License -- full text in ui/vendor/xterm/LICENSE
+
+IBM Plex Sans Arabic (ui/fonts/)
+  Copyright 2017 IBM Corp. with Reserved Font Name "Plex"
+  SIL Open Font License 1.1 -- full text in ui/fonts/OFL.txt
+
+-------------------------------------------------------------------------------
+Skills index (catalog/skills-index.json)
+-------------------------------------------------------------------------------
+
+The index lists skills published by other projects: their names, short
+descriptions and a pointer to a pinned commit. No skill's files are shipped
+here; Groo fetches a skill from its own repository, at that commit, when the
+user installs it, and the skill stays under its own licence.
+
+  anthropics/skills                   Apache License 2.0 (per skill, as listed)
+  NousResearch/hermes-agent           MIT License (some skills Apache 2.0)
+  ComposioHQ/awesome-claude-skills    Apache 2.0 per its README (one skill AGPL-3.0)
+  obra/superpowers                    MIT License
+
+-------------------------------------------------------------------------------
+Installed, not shipped
+-------------------------------------------------------------------------------
+
+Python packages (requirements.txt) and the desktop shell's packages
+(desktop/package.json: Electron, node-pty, @xterm/xterm) are installed by the
+user from their registries and keep their own licences.

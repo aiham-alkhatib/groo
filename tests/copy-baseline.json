@@ -1,0 +1,20 @@
+{
+ "en": {
+  "long": [
+   "calendar.ask.prompt-text",
+   "files.inbox.ask-prompt",
+   "server.newborn.card.body"
+  ],
+  "dash": [
+   "server.newborn.card.body"
+  ]
+ },
+ "ar": {
+  "long": [
+   "server.newborn.card.body"
+  ],
+  "dash": [
+   "server.newborn.card.body"
+  ]
+ }
+}

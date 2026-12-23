@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groo</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/layout.css">
+<link rel="stylesheet" href="/split.css">
+<link rel="stylesheet" href="/alive.css">
+</head>
+<!-- `boot` is written here rather than added by script: the opening has to be
+     in place for the first paint, and a module runs after it. app.js takes it
+     off once the last delay has run out, so nothing added to the page an hour
+     later comes sliding in from the edge. -->
+<body class="boot laying">
+
+<main class="stage" id="stage" data-state="idle">
+
+  <!-- The presence. Everything the interface has to say about what is
+       happening, it says here: colour is who, motion is what. -->
+  <!-- The particle field and the landscape share one canvas over the whole
+       window. The CSS rings below stay as the fallback without WebGL. -->
+  <div class="field-host" id="field-host" aria-hidden="true"></div>
+
+  <div class="presence" id="presence">
+    <div class="waves" aria-hidden="true">
+      <span class="wave"></span>
+      <span class="wave"></span>
+      <span class="wave"></span>
+    </div>
+
+    <svg class="charge" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="charge-track" cx="60" cy="60" r="55"></circle>
+      <circle class="charge-fill" cx="60" cy="60" r="55"></circle>
+    </svg>
+
+    <!-- No icon inside: the sphere is the minion. This is the hit area for
+         it, and nothing else. -->
+    <button class="disc" id="disc" type="button" aria-label="{{index.talk}}"></button>
+  </div>
+
+  <h1 class="name" id="name"></h1>
+  <p class="minion-field" id="minion-field"></p>
+  <p class="state-label" id="state-label" role="status">{{index.connecting}}</p>
+
+  <!-- The agents. Each one is its own session in its own folder — switching
+       here is switching who you are talking to, not what this one is doing. -->
+  <div class="family-row">
+    <nav class="family" id="family" aria-label="{{index.family}}"></nav>
+
+  </div>
+
+  <!-- What it is doing right now: one line, replaced as it works. -->
+  <p class="doing" id="doing" aria-live="polite"></p>
+
+  <p class="reply" id="reply" aria-live="polite"></p>
+
+  <!-- How to get out of whatever is happening. Only while something is
+       happening: a permanent hint is furniture, and this one is only needed
+       for the few seconds it is true. -->
+  <p class="way-out" id="way-out" aria-hidden="true"></p>
+
+  <!-- A headless session is refused rather than asked, so the refusal is
+       caught and turned back into the question it should have been. -->
+  <div class="ask" id="ask" role="alertdialog" aria-labelledby="ask-text" hidden>
+    <span class="ask-dot" aria-hidden="true"></span>
+    <p class="ask-text" id="ask-text"></p>
+    <pre class="ask-detail" id="ask-detail" dir="auto"></pre>
+    <p class="ask-scope" id="ask-scope"></p>
+    <div class="ask-row" role="group" aria-label="{{index.ask.group}}">
+      <button class="ask-btn yes" id="ask-once" type="button">{{index.ask.once}}</button>
+      <button class="ask-btn" id="ask-always" type="button">{{index.ask.always}}</button>
+      <button class="ask-btn no" id="ask-deny" type="button">{{index.ask.deny}}</button>
+    </div>
+  </div>
+
+  <!-- What the minion is doing, above the composer (statusline.js). layout.js moves it with the form. -->
+  <div id="status-line" hidden></div>
+  <form class="say" id="say" autocomplete="off" hidden>
+    <textarea class="field" id="field" rows="1" inputmode="text"
+              aria-label="{{index.compose}}"></textarea>
+    <button class="send" id="send" type="submit" aria-label="{{index.send}}">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path d="M13 4 L6.5 10 L13 16" fill="none" stroke="currentColor"
+              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <!-- Stop what it is doing and take these words instead. Only while it works
+         and there is something written; its mark comes from layout.js. -->
+    <button class="composer-btn send-now" id="send-now" type="submit" hidden
+            aria-label="{{index.interrupt}}" title="{{index.interrupt}}"></button>
+  </form>
+
+  <!-- The only chrome on the page: a way to type when you would rather type,
+       and which voice is talking. -->
+  <!-- The voice sits above the keyboard button: it is the control people reach for,
+       and the keyboard is the fallback. -->
+  <div class="tools">
+    <!-- Handed to the settings page by app.js (only typing and the model stay in the corner).
+         Kept in the markup so their ids and wiring did not change. -->
+    <div id="settings-parts" hidden>
+    <div class="line" id="voice">
+      <!-- Both pickers are built in app.js (menu.js): a native <select> opens a
+           menu drawn by Windows, in the system font, next to a landscape made
+           of dust. -->
+      <div id="backend"></div>
+      <div class="meter" id="meter" data-tip="{{index.voice-meter.tip}}" data-tip-sub="{{index.voice-meter.sub}}">
+        <div class="meter-bar"><span id="meter-fill"></span></div>
+        <span class="meter-text" id="meter-text">—</span>
+      </div>
+    </div>
+      <!-- Which program answers as this minion. Only drawn when there is more
+           than one on the machine: a picker with one row in it is furniture. -->
+      <div id="driver" hidden></div>
+      <!-- Only the language tutor has an ear worth switching, so this is only ever drawn
+           for the language tutor. A button rather than detection because detection was
+           measured and lost: on one accented German voice, whisper guessed Yiddish,
+           Swedish, Dutch and Norwegian, and never once German. The user knows which
+           language they are about to speak; the model does not. -->
+      <div class="tongue" id="tongue" hidden
+           data-tip="{{index.ear.tip}}" data-tip-sub="{{index.ear.sub}}"></div>
+    </div>
+
+    <div class="line">
+      <div id="model"></div>
+      <div id="effort" hidden></div>
+      <!-- The bar and its lines are filled by app.js from what the CLI reports. -->
+      <div class="meter" id="account" data-tip="{{index.account.tip}}">
+        <div class="meter-bar"><span id="account-fill"></span></div>
+        <span class="meter-text" id="account-text">—</span>
+      </div>
+    </div>
+
+    <!-- The look-and-motion controls live on the settings page. -->
+
+    <div class="line">
+        <!-- The notebook, in this corner, with the page it opens hanging on this side too. -->
+      <button class="tool" id="book-open" type="button" aria-pressed="false"
+              aria-label="{{index.notebook}}" data-tip="{{index.notebook.tip}}"
+              data-tip-sub="{{index.notebook.sub}}">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path d="M4 4.5h5.2a1.6 1.6 0 0 1 1.6 1.6v9.4a1.2 1.2 0 0 0-1.2-1.2H4z"
+                fill="none" stroke="currentColor" stroke-width="1.3"
+                stroke-linejoin="round"/>
+          <path d="M16 4.5h-5.2a1.6 1.6 0 0 0-1.6 1.6v9.4a1.2 1.2 0 0 1 1.2-1.2H16z"
+                fill="none" stroke="currentColor" stroke-width="1.3"
+                stroke-linejoin="round"/>
+        </svg>
+        <span>{{index.notebook}}</span>
+      </button>
+
+      <!-- The settings page (ui/settings.js): the look, the voice, the tool, the ear,
+           subscriptions. Only the model and typing stay in
+           this corner; everything else lives on the page. -->
+      <button class="tool" id="settings-open" type="button" aria-label="{{index.settings}}" aria-haspopup="dialog">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"
+              fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      </button>
+
+      <!-- How the answer comes back: out loud, or only written in the notebook.
+           For every minion, and remembered in this browser. -->
+      <button class="tool" id="voice-mode" type="button" aria-pressed="false" aria-label="{{index.reply-mode}}">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <path d="M3.5 8v4h3l4 3.2V4.8L6.5 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        <path class="voice-waves" d="M13.5 7.2a4 4 0 0 1 0 5.6M15.6 5.2a7 7 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path class="voice-off" d="M13.5 7.5l4 5M17.5 7.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span>{{index.voice}}</span>
+      </button>
+      <!-- The reply's switch again, beside the mic: typing and speaking no longer decide it. -->
+      <button class="tool" id="reply-voice" type="button" aria-pressed="false" aria-label="{{index.reply-voice}}">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <path d="M3.5 8v4h3l4 3.2V4.8L6.5 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        <path class="voice-waves" d="M13.5 7.2a4 4 0 0 1 0 5.6M15.6 5.2a7 7 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path class="voice-off" d="M13.5 7.5l4 5M17.5 7.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      </button>
+
+      <!-- No comment on this one: the icon is a keyboard and it does what a
+           keyboard does. A card explaining it is a card explaining nothing. -->
+      <button class="tool" id="write" type="button" aria-pressed="false" aria-label="{{index.write-instead}}">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <rect x="2.5" y="5.5" width="15" height="9" rx="2" fill="none"
+              stroke="currentColor" stroke-width="1.4"/>
+        <path d="M6 9h.01M9 9h.01M12 9h.01M6 11.5h8" fill="none" stroke="currentColor"
+              stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span>{{index.write}}</span>
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

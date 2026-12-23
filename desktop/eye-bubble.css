@@ -1,0 +1,174 @@
+/* The eye's bubble. The panel's ink and night; the minion's colour on one thing only (its dot).
+   Secondary actions are drawn icons with a title, the main one is a word (rule). The card is
+   as tall as what is in it; eye.js grows the window to it, up to a cap, and the thread scrolls. */
+@font-face {
+  font-family: 'Plex';
+  src: url('../ui/fonts/ibm-plex-sans-arabic-latin-500-normal-Cd6jVIg7.woff2') format('woff2');
+  font-weight: 500;
+}
+:root {
+  --bg: rgba(14, 16, 20, .96); --line: rgba(255, 255, 255, .08);
+  --ink: #d3dae4; --ink-2: #a3adba; --ink-3: #8a94a2; --c: #e2a03f;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font: 500 13px/1.5 'Plex', system-ui, sans-serif; color: var(--ink); padding: 6px; box-sizing: border-box; }
+#card {
+  max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
+}
+header { display: flex; align-items: center; gap: 6px; flex: none; }
+#who { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+#dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+#name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+section { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+section[hidden], #err[hidden], button[hidden], #doing[hidden], #thread[hidden], #ended[hidden], #bar[hidden],
+#talks-none[hidden], #pick-why[hidden] { display: none; }
+/* One thin bar in the panel's ink, only where something scrolls (the default one
+   showed up at the wrong moments and did not look like ours). */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .2); }
+::-webkit-scrollbar-corner { background: transparent; }
+.quiet { margin: 0; color: var(--ink-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+textarea {
+  box-sizing: border-box; resize: none; overflow-y: hidden; background: rgba(255,255,255,.03); color: var(--ink); font: inherit;
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; outline: none;
+}
+#ask textarea { min-height: 64px; max-height: 160px; overflow-y: auto; }
+textarea:focus { border-color: rgba(255,255,255,.2); }
+footer { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+button { font: inherit; color: var(--ink-2); background: none; border: 0; cursor: default; }
+button.icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+button.icon:hover { background: rgba(255,255,255,.06); color: var(--ink); }
+button.icon:disabled { opacity: .35; background: none; }
+/* After `button.icon { display: grid }`, which otherwise beat the [hidden] rule above (same weight, later):
+   a hidden icon stayed on screen -- the + showed in the settings (seen on the probe's picture). */
+button.icon[hidden] { display: none; }
+button.icon svg, .looked svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+button.main {
+  padding: 6px 16px; border-radius: 9px; color: #0b0d10; background: var(--ink);
+  transition: transform .15s var(--ease-out), opacity .15s;
+}
+button.main:active { transform: scale(.97); }
+button.main:disabled { opacity: .4; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.row button { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; display: flex; align-items: center; gap: 6px; }
+.row button i { width: 7px; height: 7px; border-radius: 50%; }
+.row button[aria-pressed="true"] { color: var(--ink); border-color: rgba(255,255,255,.28); }
+/* Held to a height of its own, so the card's natural height is what the window gets -- a list longer
+   than the window scrolled inside while the window was still growing, and the bar flashed.
+   Two columns of one width: with 1fr a long window name widened its column (measured 196 against 151
+   px -- user). */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow-y: auto; padding-inline-end: 2px; max-height: 360px; }
+.grid button { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 10px; border: 1px solid transparent; text-align: start; }
+.grid button:hover { background: rgba(255,255,255,.04); }
+.grid button[aria-pressed="true"] { border-color: rgba(255,255,255,.28); }
+.grid img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #000; border-radius: 6px; }
+/* A part of the screen: no thumbnail -- a drawn frame, in the same box as the thumbnails. */
+.grid .thumb { width: 100%; aspect-ratio: 16 / 10; display: grid; place-items: center; background: rgba(255,255,255,.03);
+  border: 1px dashed rgba(255,255,255,.14); border-radius: 6px; box-sizing: border-box; }
+.grid .thumb svg { width: 44%; fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.grid span { font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The conversation: their lines quiet and to one side, the minion's plain, the newest at the bottom. */
+#thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-inline-end: 2px; }
+.msg { display: flex; align-items: flex-start; gap: 6px; }
+.msg .words { white-space: pre-wrap; user-select: text; min-width: 0; overflow-wrap: anywhere; }
+.msg.you { align-self: flex-end; max-width: 85%; color: var(--ink-2); }
+.msg.you .words { background: rgba(255,255,255,.05); border-radius: 10px; padding: 5px 10px; }
+.msg.them .words { flex: 1; }
+.msg .lost { margin-top: 4px; color: var(--ink-3); font-size: 11.5px; white-space: normal; }
+.msg.live .words::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: var(--c); vertical-align: middle; }
+.looked { color: var(--ink-3); padding-top: 5px; display: grid; }
+.looked svg { width: 12px; height: 12px; }
+.msg .copy { opacity: 0; width: 24px; height: 24px; transition: opacity .15s; }
+.msg:hover .copy, .msg .copy:focus-visible { opacity: 1; }
+@media (hover: none) { .msg .copy { opacity: 1; } }
+#bar { display: flex; align-items: flex-end; gap: 6px; flex: none; }
+/* min-width 0: a textarea's own width (its cols) would otherwise push the send button out. */
+#bar textarea { flex: 1; min-width: 0; min-height: 38px; max-height: 96px; padding: 8px 10px; }
+#push { flex: none; color: var(--ink); margin-bottom: 5px; }
+/* Stop, while the answer is on its way: the same place, the minion's colour, a filled square. */
+#push.stop { color: var(--c); background: rgba(255,255,255,.06); }
+#push.stop svg rect { fill: currentColor; }
+/* The microphone (122): an icon like the rest; open, it takes the minion's colour and breathes, so
+    is seen without a word on it. */
+#bar .mic { margin-bottom: 5px; }
+.mic[aria-pressed="true"] { color: var(--c); background: rgba(255,255,255,.06); animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { background: rgba(255,255,255,.12); } }
+#err { margin: 0; color: #e58a7a; font-size: 12px; flex: none; }
+/* The conversations: a quiet list, newest first -- the title, and when, under it.
+   The one the user is in is marked by a line in the minion's colour, not by a word. */
+.list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; max-height: 380px; padding-inline-end: 2px; }
+.talk {
+  display: flex; flex-direction: column; gap: 1px; text-align: start; padding: 7px 10px; border-radius: 9px;
+  border-inline-start: 2px solid transparent; transition: background .15s var(--ease-out);
+}
+.talk:hover { background: rgba(255,255,255,.05); }
+.talk[aria-current="true"] { border-inline-start-color: var(--c); }
+.talk .title { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.talk .meta { color: var(--ink-3); font-size: 11px; }
+/* The settings: a quiet label over each choice, in the panel's ink; the chosen one
+   marked the way the conversations mark theirs -- a line in the minion's colour, or a lit border. */
+#settings-open[aria-pressed="true"] { color: var(--ink); background: rgba(255,255,255,.06); }
+/* Past the window's cap the settings scroll in place -- the card is held to the window, so without this an
+   open drop-down pushed the rest out of sight. The keys' list the same. */
+#settings { gap: 12px; overflow-y: auto; padding-inline-end: 2px; }
+#keys { overflow-y: auto; padding-inline-end: 2px; }
+#settings > * { flex: none; }
+.set { display: flex; flex-direction: column; gap: 6px; }
+.label { margin: 0; color: var(--ink-3); font-size: 11px; letter-spacing: .02em; }
+/* The two drop-downs: closed, a quiet box with the choice and a chevron, what it
+   means under it; open, the three in place in the same ink, the chosen one marked like a conversation. */
+.dd { display: flex; flex-direction: column; gap: 4px; }
+.dd-head {
+  display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; text-align: start;
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.03);
+  transition: background .15s var(--ease-out), border-color .15s var(--ease-out);
+}
+.dd-head:hover { background: rgba(255,255,255,.05); }
+.dd-head[aria-expanded="true"] { border-color: rgba(255,255,255,.2); }
+.dd-head .title { flex: 1; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-head .chev { display: grid; color: var(--ink-3); transition: transform .18s var(--ease-out); }
+.dd-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.dd-head svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dd-hint { padding-inline-start: 11px; }
+.dd-list { display: flex; flex-direction: column; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; }
+.dd-list .talk:focus-visible, .dd-head:focus-visible { outline: 1px solid rgba(255,255,255,.3); outline-offset: 1px; }
+/* The minions' drop-down: each with its colour dot; a long list scrolls in place. */
+.dd i.dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.dd-list .title { display: flex; align-items: center; gap: 7px; }
+#minions .dd-list { max-height: 216px; overflow-y: auto; }   /* the bubble's own thin scrollbar (top of file) */
+/* The keyboard's keys: what it does, and the keys as drawn caps, left to right in any language. */
+#s-keys { padding-top: 6px; }
+.keys { display: flex; flex-direction: column; gap: 10px; }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.key .what { flex: 1; min-width: 0; color: var(--ink); }
+.key .caps { display: flex; gap: 4px; }
+.key kbd {
+  font: 500 11.5px/1 'Plex', system-ui, sans-serif; color: var(--ink); padding: 4px 7px; min-width: 12px; text-align: center;
+  border: 1px solid rgba(255,255,255,.14); border-bottom-width: 2px; border-radius: 6px; background: rgba(255,255,255,.04);
+}
+.key .taken { flex-basis: 100%; color: #e58a7a; white-space: normal; }
+/* The cut part of the screen, over the box the user writes in: small, with ✕. */
+#clip { display: flex; align-items: center; gap: 8px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; flex: none; }
+#clip[hidden] { display: none; }
+#clip img { height: 34px; max-width: 64px; object-fit: cover; border-radius: 5px; background: #000; }
+#clip span { flex: 1; min-width: 0; color: var(--ink-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#clip .icon { width: 24px; height: 24px; }
+@media (prefers-reduced-motion: reduce) { .dd-head .chev { transition: none; } }
+.seg { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; }
+.seg button { flex: 1; padding: 4px 8px; border-radius: 7px; transition: background .15s var(--ease-out); }
+.seg button:hover { background: rgba(255,255,255,.04); }
+.seg button[aria-checked="true"] { color: var(--ink); background: rgba(255,255,255,.08); }
+.line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.line .quiet { flex: 1; }
+button.link { color: var(--ink); padding: 2px 8px; border: 1px solid var(--line); border-radius: 8px; flex: none; }
+button.link:hover { background: rgba(255,255,255,.05); }
+#s-talks { border-top: 1px solid var(--line); border-radius: 0; padding-top: 10px; }
+#pick-why { white-space: normal; color: var(--ink-2); }
+#ended { white-space: normal; flex: none; }
+@media (prefers-reduced-motion: reduce) { .msg .copy { transition: none; } .mic[aria-pressed="true"] { animation: none; } }

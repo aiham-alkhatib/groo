@@ -1,0 +1,19 @@
+{
+ "catalog/skills-index.json": 12,
+ "drivers/codex.py": 2,
+ "model_cards.py": 6,
+ "model_list.py": 5,
+ "skills-ar.json": 2,
+ "tests/test_conceive.py": 1,
+ "tests/test_drivers.py": 2,
+ "tests/test_model_cards.py": 10,
+ "tests/test_model_choices.py": 4,
+ "tests/test_model_list.py": 24,
+ "tests/test_model_menu.mjs": 6,
+ "tests/test_newborn_blank.py": 4,
+ "tests/test_newborn_model.py": 4,
+ "tests/test_settings.py": 2,
+ "tests/test_sorter.py": 2,
+ "tests/test_suggestion.py": 15,
+ "ui/starters.js": 1
+}

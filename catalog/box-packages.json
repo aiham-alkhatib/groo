@@ -1,0 +1,128 @@
+{
+ "imports": {
+  "ezdxf": {
+   "net": false,
+   "requirement": "ezdxf==1.4.4",
+   "wheels": [
+    "ezdxf-1.4.4-py3-none-any.whl",
+    "fonttools-4.66.1-py3-none-any.whl",
+    "numpy-2.5.3-cp314-cp314-win_amd64.whl",
+    "pyparsing-3.3.3-py3-none-any.whl",
+    "typing_extensions-4.16.0-py3-none-any.whl"
+   ]
+  },
+  "pypdf": {
+   "net": false,
+   "requirement": "pypdf==6.1.1",
+   "wheels": [
+    "pypdf-6.1.1-py3-none-any.whl"
+   ]
+  },
+  "pypdfium2": {
+   "net": false,
+   "requirement": "pypdfium2==5.13.0",
+   "wheels": [
+    "pypdfium2-5.13.0-py3-none-win_amd64.whl"
+   ]
+  },
+  "youtube_transcript_api": {
+   "net": true,
+   "requirement": "youtube-transcript-api==1.2.4",
+   "wheels": [
+    "certifi-2026.7.22-py3-none-any.whl",
+    "charset_normalizer-3.5.1-py3-none-any.whl",
+    "defusedxml-0.7.1-py2.py3-none-any.whl",
+    "idna-3.20-py3-none-any.whl",
+    "requests-2.34.2-py3-none-any.whl",
+    "urllib3-2.8.0-py3-none-any.whl",
+    "youtube_transcript_api-1.2.4-py3-none-any.whl"
+   ]
+  }
+ },
+ "wheels": {
+  "certifi-2026.7.22-py3-none-any.whl": {
+   "package": "certifi",
+   "sha256": "62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775",
+   "url": "https://files.pythonhosted.org/packages/0b/a7/71ac2cff56fec219ed242bb11b8efb69fcc4bec75db06fb7bfe35de520e6/certifi-2026.7.22-py3-none-any.whl",
+   "version": "2026.7.22"
+  },
+  "charset_normalizer-3.5.1-py3-none-any.whl": {
+   "package": "charset-normalizer",
+   "sha256": "6df0ec430f9a831772c23ca5a224cba36517a58a84bb32c32bb59a9fa67c47f6",
+   "url": "https://files.pythonhosted.org/packages/cc/61/d01fc49b8dea277640b55a9e15960dbca9fdc8c9fde18e572d39c59f4019/charset_normalizer-3.5.1-py3-none-any.whl",
+   "version": "3.5.1"
+  },
+  "defusedxml-0.7.1-py2.py3-none-any.whl": {
+   "package": "defusedxml",
+   "sha256": "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61",
+   "url": "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl",
+   "version": "0.7.1"
+  },
+  "ezdxf-1.4.4-py3-none-any.whl": {
+   "package": "ezdxf",
+   "sha256": "666edda631ba717270293b734f5d58dd97a1d1aba4787187f09d0cc584645865",
+   "url": "https://files.pythonhosted.org/packages/a0/09/5ecb6f82d35a2f4a4334d0a608fcf764827fa69dccdf5987ce309c16b6c1/ezdxf-1.4.4-py3-none-any.whl",
+   "version": "1.4.4"
+  },
+  "fonttools-4.66.1-py3-none-any.whl": {
+   "package": "fonttools",
+   "sha256": "7234ae9e28db64273fbbfa72caebd0a97e3bdba6b05064114741b9539ef339d0",
+   "url": "https://files.pythonhosted.org/packages/f6/10/d45b74135d5d642cb3a4fb0a957c1613ef93de4c8548671dfc3a5bf38299/fonttools-4.66.1-py3-none-any.whl",
+   "version": "4.66.1"
+  },
+  "idna-3.20-py3-none-any.whl": {
+   "package": "idna",
+   "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+   "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+   "version": "3.20"
+  },
+  "numpy-2.5.3-cp314-cp314-win_amd64.whl": {
+   "package": "numpy",
+   "sha256": "2c25dfa72943e4336ddb6b0ee4277b47a0c85bede0807530ec68103bf58e2c10",
+   "url": "https://files.pythonhosted.org/packages/a4/73/d2c08231e4fde7e415501fd02c715d96e98599b2d8384445933944152984/numpy-2.5.3-cp314-cp314-win_amd64.whl",
+   "version": "2.5.3"
+  },
+  "pyparsing-3.3.3-py3-none-any.whl": {
+   "package": "pyparsing",
+   "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+   "url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl",
+   "version": "3.3.3"
+  },
+  "pypdf-6.1.1-py3-none-any.whl": {
+   "package": "pypdf",
+   "sha256": "7781f99493208a37a7d4275601d883e19af24e62a525c25844d22157c2e4cde7",
+   "url": "https://files.pythonhosted.org/packages/07/ed/adae13756d9dabdddee483fc7712905bb5585fbf6e922b1a19aca3a29cd1/pypdf-6.1.1-py3-none-any.whl",
+   "version": "6.1.1"
+  },
+  "pypdfium2-5.13.0-py3-none-win_amd64.whl": {
+   "package": "pypdfium2",
+   "sha256": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb",
+   "url": "https://files.pythonhosted.org/packages/5d/99/a37b6b902457569468ed5908c94e56cb6c4032541f02cf89f723d42a9148/pypdfium2-5.13.0-py3-none-win_amd64.whl",
+   "version": "5.13.0"
+  },
+  "requests-2.34.2-py3-none-any.whl": {
+   "package": "requests",
+   "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+   "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+   "version": "2.34.2"
+  },
+  "typing_extensions-4.16.0-py3-none-any.whl": {
+   "package": "typing-extensions",
+   "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+   "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+   "version": "4.16.0"
+  },
+  "urllib3-2.8.0-py3-none-any.whl": {
+   "package": "urllib3",
+   "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+   "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+   "version": "2.8.0"
+  },
+  "youtube_transcript_api-1.2.4-py3-none-any.whl": {
+   "package": "youtube-transcript-api",
+   "sha256": "03878759356da5caf5edac77431780b91448fb3d8c21d4496015bdc8a7bc43ff",
+   "url": "https://files.pythonhosted.org/packages/be/95/129ea37efd6cd6ed00f62baae6543345c677810b8a3bf0026756e1d3cf3c/youtube_transcript_api-1.2.4-py3-none-any.whl",
+   "version": "1.2.4"
+  }
+ }
+}

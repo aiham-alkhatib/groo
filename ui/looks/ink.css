@@ -1,0 +1,185 @@
+/* Ink and edge.
+
+   The panels are not
+   floating glass any more but dark edges stuck to the sides of the window, each with one hairline
+   in the minion's colour on the side that faces the scene. No rounded corners anywhere. The
+   family is words, not beads, and the one on screen is larger and in its own colour. A notice
+   is a line that drops and a sentence that unrolls from its middle.
+
+   Everything here is under:root[data-look="ink"]; with another look the file says nothing.
+   Most of it is the shared tokens; the rest is what this look draws its own way. The rails
+   stay where the panel puts them (left and right of the window), so their edge lines are on
+   the physical side that faces the middle. */
+
+/* The dark is two steps above 11, 12, 15; a charcoal was too far.
+   The boxes keep a soft corner -- half of the panel's rounding, and what is a capsule elsewhere
+   is a rounded box here. Only the rails, stuck to the window's edges, stay square. */
+:root[data-look="ink"] {
+  --round: .5;
+  --pill: 10px;
+  --frost: 0;
+  --night: 9, 10, 13;
+  --dusk: 15, 17, 21;
+  --ink-edge: color-mix(in oklab, var(--tint) 60%, transparent);
+  /* The ladder of darks. Without it,
+     rails, windows and menus were one colour and a window only parted from what was under it by a shadow,
+     which dark does not show. Now each layer up is one equal step lighter in OKLCH, as Apple's base and
+     elevated backgrounds and Material's raised surfaces do: rails.145 (--night) -> windows.195 ->
+     menus that open from them.235. Neutral, not the minion's hue: tinted, an orange minion's windows
+     turned brown. Every text colour stays over 4.5:1 on each (measured). */
+  --raise: oklch(.195 .007 270);
+  --over: oklch(.235 .008 270);
+  --lit: color-mix(in oklab, var(--tint) 28%, rgba(var(--glint), .10));   /* the top edge of what floats */
+}
+:root[data-look="ink"] body.layout {
+  --rail-gap: 0px;
+  --rail-glass: rgb(var(--night));
+  --glass: var(--raise);
+  --rail-edge: linear-gradient(90deg, transparent, var(--ink-edge), transparent);
+}
+
+/* ---------------------------------------------------------------- the edges */
+:root[data-look="ink"] body.layout .rail {
+  background: rgb(var(--night));
+  border: 0; border-radius: 0;
+  box-shadow: none;
+}
+:root[data-look="ink"] body.layout .rail::after { display: none; }
+/* The line goes on the side that faces the middle, wherever the panel is. It was written for the menu on
+   the left and the notebook on the right; swapped, each line sat on the window's edge and was gone.
+   data-menu / data-book come from the
+   panel's own placing (layout.js place()); a notebook in the middle has open space on both sides. */
+:root[data-look="ink"] body.layout .rail-left { border-image: linear-gradient(to bottom, transparent, var(--ink-edge) 30%, transparent) 1; }
+:root[data-look="ink"] body.layout .book.rail-right { border-image: linear-gradient(to bottom, transparent, var(--ink-edge) 70%, transparent) 1; }
+:root[data-look="ink"] body.layout:not([data-menu="right"]) .rail-left { border-right: 1px solid transparent; }
+:root[data-look="ink"] body.layout[data-menu="right"] .rail-left { border-left: 1px solid transparent; }
+:root[data-look="ink"] body.layout:not([data-book="left"]) .book.rail-right { border-left: 1px solid transparent; }
+:root[data-look="ink"] body.layout:is([data-book="left"], [data-book="center"]) .book.rail-right { border-right: 1px solid transparent; }
+
+/* the conversation on screen is a bar of colour on the same inner side, not a filled row */
+:root[data-look="ink"] body.layout { --bar-side: -2px; }
+:root[data-look="ink"] body.layout[data-menu="right"] { --bar-side: 2px; }
+:root[data-look="ink"] .rail-chat.on { background: none; box-shadow: inset var(--bar-side) 0 0 var(--tint); }
+:root[data-look="ink"] .rail-chat:hover { background: none; color: var(--ink); }
+:root[data-look="ink"] .rail-nav-item:hover,
+:root[data-look="ink"] .rail-nav-item.on { background: none; box-shadow: inset var(--bar-side) 0 0 color-mix(in oklab, var(--tint) 45%, transparent); }
+:root[data-look="ink"] .rail-new { border: 0; border-bottom: 1px solid rgba(var(--glint), .12); padding-inline: 10px; }
+:root[data-look="ink"] .rail-new:hover:not(:disabled) { border-color: var(--ink-edge); }
+
+/* ---------------------------------------------------------------- the notebook's tabs: an underline */
+:root[data-look="ink"] body.layout .book-tabs {
+  padding: 0; background: none;
+  border-bottom: 1px solid rgba(var(--glint), .08);
+}
+:root[data-look="ink"] body.layout .book-tab-mark {
+  top: auto; bottom: -1px; height: 2px;
+  background: var(--tint);
+}
+
+/* ---------------------------------------------------------------- the composer: a line, not a box */
+:root[data-look="ink"] body.layout .say.composer {
+  border: 0; border-top: 1px solid rgba(var(--glint), .12);
+  background: none; box-shadow: none;
+  margin-inline: 0; margin-bottom: 0; padding: 12px 14px 12px;
+}
+:root[data-look="ink"] body.layout .say.composer:focus-within { border-top-color: var(--ink-edge); }
+:root[data-look="ink"] body.layout .note-you .note-body {
+  /* their words in a raised box, the minion's on the page: told apart without a colour (research) */
+  background: var(--raise); border: 0;
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- the family: words
+   It sits on the scene, not on an edge, so it needs a body of its own to be read against a bright
+   ball. An opaque slab in the rails' dark,
+   a hairline all round and the minion's line under it; the names in full ink.
+   The colour is a gradient, not rgb, on purpose: a plain colour in a layer before the last
+   one made the whole declaration invalid, and the track had no background at all (measured). */
+:root[data-look="ink"] .family-track {
+  /* Dark, not a clear box. */
+  background: linear-gradient(rgb(var(--night)), rgb(var(--night))) padding-box,
+    linear-gradient(rgba(var(--glint), .10), rgba(var(--glint), .10)) border-box;
+  border: 1px solid transparent; border-radius: 0;   /* sharp, while the boxes are soft */
+  box-shadow: inset 0 -2px 0 -1px var(--ink-edge), 0 10px 26px -12px rgba(var(--pitch), .9);
+}
+:root[data-look="ink"] body.layout .kin { padding: 0 10px; font-size: 13.5px; letter-spacing: .01em; color: var(--ink); border-radius: 0; }
+:root[data-look="ink"] body.layout .kin:hover { background: none; }
+/* Each name with its minion's dot. Small and flat; the one
+   on screen is already told by its larger name in its colour, so its dot only grows a little, no glow. */
+:root[data-look="ink"] body.layout .kin { gap: 7px; }
+:root[data-look="ink"] body.layout .kin-bead { width: 6px; height: 6px; }
+:root[data-look="ink"] body.layout .kin[aria-current="true"] .kin-bead {
+  transform: scale(1.35); background: var(--kin); box-shadow: none;
+}
+:root[data-look="ink"] body.layout .kin[aria-current="true"] {
+  color: var(--kin); font-size: 17px; font-weight: 500;
+}
+/* A minion at work while another is on screen: the panel marks it
+   on the dot (style.css, data-doing). Here that mark is a thin ring round the dot, breathing in the
+   minion's colour; waiting for them, the same ring still and grey. */
+:root[data-look="ink"] body.layout .kin:is([data-doing="working"], [data-doing="waiting"]) .kin-bead::after {
+  inset: -4px; width: auto; height: auto;
+  background: none; border-radius: var(--circle);
+  box-shadow: 0 0 0 1px var(--kin);
+}
+:root[data-look="ink"] body.layout .kin[data-doing="working"] .kin-bead::after { animation: ink-work 1.6s ease-in-out infinite; }
+:root[data-look="ink"] body.layout .kin[data-doing="waiting"] .kin-bead::after { box-shadow: 0 0 0 1px var(--ink-2); }
+@keyframes ink-work {
+  0%, 100% { transform: scale(1); opacity: .9; }
+  50% { transform: scale(1.35); opacity: .3; }
+}
+
+/* ---------------------------------------------------------------- windows, sheets, menus: flat and opaque
+   One step up the ladder for a window, two for a menu that opens from something; a faint frame, and a lit
+   line along the top instead of a heavy shadow -- light from above, the rest of the edge in shadow. */
+:root[data-look="ink"] body.layout :is(.settings, .sheet, .notices-panel, .center-page, .usage-card),
+:root[data-look="ink"] .skill-sheet {
+  background: linear-gradient(var(--raise), var(--raise)) padding-box,
+    linear-gradient(rgba(var(--glint), .05), rgba(var(--glint), .05)) border-box;
+  box-shadow: inset 0 1px 0 var(--lit), 0 24px 60px -30px rgba(var(--pitch), .95);
+}
+/* The page is the rail's black and its boxes take the grey above (alive.css.center-page);
+   the agent's colour stays the lit line along its top. */
+:root[data-look="ink"] body.layout .center-page {
+  background: linear-gradient(rgb(var(--night)), rgb(var(--night))) padding-box,
+    linear-gradient(rgba(var(--glint), .05), rgba(var(--glint), .05)) border-box;
+}
+:root[data-look="ink"] body.layout .menu-panel {
+  background: linear-gradient(var(--over), var(--over)) padding-box,
+    linear-gradient(rgba(var(--glint), .05), rgba(var(--glint), .05)) border-box;
+  box-shadow: inset 0 1px 0 var(--lit), 0 14px 34px -14px rgba(var(--pitch), .95);
+}
+:root[data-look="ink"] body.layout .settings-savebar { background: linear-gradient(to top, var(--raise) 70%, transparent); }
+/* the ring's parts are cut apart by the colour under them, and in this look that is the rail's */
+:root[data-look="ink"] .uc-part + .uc-part { box-shadow: inset 1.5px 0 0 rgb(var(--night)); }
+
+/* ---------------------------------------------------------------- notices: a line drops, the words unroll */
+:root[data-look="ink"] body.layout .notice-card {
+  background: rgb(var(--night));
+  border: 0;
+  box-shadow: 0 10px 28px -16px rgba(var(--pitch), .95);
+}
+:root[data-look="ink"] body.layout .notice-card.front {
+  animation: ink-unroll 620ms var(--notice-ease) backwards;
+}
+:root[data-look="ink"] body.layout .notice-card::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
+  background: var(--notice-tint, var(--tint));
+  transform-origin: top; transform: scaleY(0); opacity: 0;
+  pointer-events: none;
+}
+:root[data-look="ink"] body.layout .notice-card.front::before { animation: ink-drop 620ms var(--notice-ease); }
+@keyframes ink-drop {
+  0% { transform: scaleY(0); opacity: 1; }
+  35% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes ink-unroll {
+  0%, 35% { clip-path: inset(0 calc(50% - 1px)); }
+  100% { clip-path: inset(0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look="ink"] body.layout .kin[data-doing="working"] .kin-bead::after,
+  :root[data-look="ink"] body.layout .notice-card.front,
+  :root[data-look="ink"] body.layout .notice-card.front::before { animation: none; }
+}

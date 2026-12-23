@@ -1,0 +1,16 @@
+{
+  "_note": "Copy this file as keys.json and put your own keys in it. keys.json is ignored by git: it is never committed, uploaded or shared. Google needs no key here -- it uses the google-tts.json file you place beside this one.",
+  "_where": {
+    "elevenlabs": "elevenlabs.io -> your picture, top right -> API Keys -> Create",
+    "deepgram": "console.deepgram.com -> API Keys -> Create a New API Key"
+  },
+  "elevenlabs": "",
+  "deepgram": "",
+  "elevenlabs_opts": {
+    "model": "scribe_v1"
+  },
+  "deepgram_opts": {
+    "model": "nova-3",
+    "language": "multi"
+  }
+}

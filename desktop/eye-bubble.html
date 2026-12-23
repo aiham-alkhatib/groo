@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src data:; font-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="eye-bubble.css">
+</head>
+<body>
+<main id="card">
+  <header>
+    <span id="who"><i id="dot"></i><b id="name"></b></span>
+    <!-- Three things up here (and the taskbar); the less used buttons live in the bubble's settings window. -->
+    <button id="fresh" class="icon" type="button" hidden><svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+    <button id="settings-open" class="icon" type="button" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 4.5h6M12 4.5h1M3 11.5h1M7 11.5h6"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg></button>
+    <button id="minimize" class="icon" type="button"><svg viewBox="0 0 16 16"><path d="M4 12.5h8"/></svg></button>
+    <button id="close" class="icon" type="button"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </header>
+
+  <!-- What to look at: shown when the minion asks for a look and nothing is chosen, or from the settings. -->
+  <section id="pick" hidden>
+    <p id="pick-why" class="quiet" hidden></p>
+    <div id="sources" class="grid"></div>
+  </section>
+
+  <!-- The bubble's settings: who, how the answer shows, how hard it thinks, what it sees, the old ones. -->
+  <section id="settings" hidden>
+    <div class="set"><p class="label" id="s-minion"></p><div id="minions" class="dd"></div></div>
+    <div class="set"><p class="label" id="s-view"></p><div id="views" class="seg" role="radiogroup"></div></div>
+    <!-- Two drop-downs: the speed, and the pointing style. -->
+    <div class="set"><p class="label" id="s-level"></p><div id="levels" class="dd"></div></div>
+    <div class="set"><p class="label" id="s-marks"></p><div id="pointers" class="dd"></div></div>
+    <div class="set"><p class="label" id="s-see"></p>
+      <div class="line"><span id="s-source" class="quiet"></span><button id="s-change" class="link" type="button"></button></div>
+    </div>
+    <button id="s-talks" class="talk" type="button"><span class="title"></span></button>
+    <button id="s-keys" class="talk" type="button"><span class="title"></span></button>
+  </section>
+
+  <!-- The keyboard shortcuts, behind a button. -->
+  <section id="keys" hidden>
+    <div id="key-list" class="keys"></div>
+  </section>
+
+  <!-- The minion's past conversations, newest first: one press reads it again. -->
+  <section id="talks" hidden>
+    <div id="talk-list" class="list"></div>
+    <p id="talks-none" class="quiet" hidden></p>
+  </section>
+
+  <!-- The first message of a conversation: the only one that starts from this page. -->
+  <section id="ask" hidden>
+    <textarea id="words" rows="3"></textarea>
+    <footer>
+      <button id="mic" class="icon mic" type="button" aria-pressed="false"><svg viewBox="0 0 16 16"><rect x="6" y="2.5" width="4" height="7" rx="2"/><path d="M4 8a4 4 0 0 0 8 0M8 12v1.8"/></svg></button>
+      <button id="send" class="main" type="button"></button>
+    </footer>
+  </section>
+
+  <!-- Then the answer (or the whole conversation), and a bar under it for what comes next. -->
+  <section id="chat" hidden>
+    <div id="thread" role="log" aria-live="polite"></div>
+    <p id="doing" class="quiet" hidden></p>
+    <p id="ended" class="quiet" hidden></p>
+    <div id="bar">
+      <textarea id="more" rows="2"></textarea>
+      <button id="mic-more" class="icon mic" type="button" aria-pressed="false"><svg viewBox="0 0 16 16"><rect x="6" y="2.5" width="4" height="7" rx="2"/><path d="M4 8a4 4 0 0 0 8 0M8 12v1.8"/></svg></button>
+      <button id="push" class="icon" type="button" disabled><svg viewBox="0 0 16 16"><path d="M8 12.8V3.4M4.2 7.2L8 3.4l3.8 3.8"/></svg></button>
+    </div>
+  </section>
+
+  <!-- The part of the screen the user cut (snip): goes with the next message, then it is gone. Moved by
+       eye-bubble.js to just above the box the user writes in. -->
+  <div id="clip" hidden>
+    <img id="clip-img" alt="">
+    <span id="clip-name"></span>
+    <button id="clip-x" class="icon" type="button"><svg viewBox="0 0 16 16"><path d="M5 5l6 6M11 5l-6 6"/></svg></button>
+  </div>
+
+  <p id="err" role="alert" hidden></p>
+</main>
+<script src="eye-bubble.js"></script>
+</body>
+</html>

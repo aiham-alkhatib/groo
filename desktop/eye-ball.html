@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<!-- The eye's ball: the panel's own glass ball (ui/glass.js), served by eye-scheme.js: the eye
+     is the ball itself, with no ring around it. Press: open or close the bubble. Right press: choose what it
+     looks at. Drag: move it. The window is larger than the ball so its bounce has room; only the ball
+     takes the mouse (eye-ball.js). -->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+  #ball { --c: #e2a03f; position: absolute; inset: 0; cursor: default; }
+  /* Without WebGL: the old drawn circle, the ball's size, so nothing else is lost. */
+  #ball.plain::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: var(--d, 52px); height: var(--d, 52px);
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 42%),
+      radial-gradient(circle at 50% 60%, var(--c), color-mix(in oklab, var(--c) 45%, #08090c) 78%);
+    box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 -3px 8px rgba(0,0,0,.25);
+  }
+  /* Tucked at an edge: the ball goes, a small arrow stays flush with that edge. Ink with a
+     rim of the minion's colour, the arrow pointing back in; a little brighter while it listens or talks.
+     In and out are animated:
+     the ball slides out past the edge on its own springs (eye-ball.js), and only then does the arrow slide
+     in from beyond the edge, with a small overshoot like the ball's; going back, the arrow slides out
+     first. To the taskbar the ball shrinks and fades, and grows back. Reduced motion: no slides. */
+  #tab { position: absolute; top: 50%; width: 16px; height: 46px; box-sizing: border-box;
+    background: rgba(18, 20, 25, .92); border: 1px solid color-mix(in oklab, var(--c) 55%, transparent);
+    opacity: 0; visibility: hidden; transform: translate(var(--out, 0), -50%);
+    transition: opacity .14s ease-in, transform .16s ease-in, border-color .2s, visibility 0s .16s; }
+  #tab svg { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%);
+    fill: none; stroke: var(--c); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .8;
+    transition: opacity .2s; }
+  #ball.left #tab { left: 0; --out: -100%; border-left: 0; border-radius: 0 9px 9px 0; }
+  #ball.right #tab { right: 0; --out: 100%; border-right: 0; border-radius: 9px 0 0 9px; }
+  #ball.right #tab svg { transform: translate(-50%, -50%) scaleX(-1); }
+  #ball.tabbed #tab { opacity: 1; visibility: visible; transform: translate(0, -50%);
+    transition: opacity .18s ease-out, transform .32s cubic-bezier(.22, 1.35, .45, 1), border-color .2s, visibility 0s; }
+  #ball.awake #tab { border-color: var(--c); }
+  #ball.awake #tab svg { opacity: 1; }
+  /* Out of sight once it has slid out: drawing nothing, not just drawn off the window. */
+  #ball.tucked > canvas { visibility: hidden; }
+  /* Away to the taskbar: the springs shrink it, this fades it with them. */
+  #ball > canvas { transition: opacity .22s ease-in; }
+  #ball.away > canvas { opacity: 0; }
+  #ball:not(.away) > canvas { transition: opacity .18s ease-out; }
+  /* Without WebGL the drawn circle does the same, plainly. */
+  #ball.plain::before { transition: opacity .2s, transform .25s cubic-bezier(.22, 1.35, .45, 1); }
+  #ball.plain.tucked::before, #ball.plain.away::before { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+  @media (prefers-reduced-motion: reduce) {
+    #tab, #ball.tabbed #tab, #ball > canvas, #ball.plain::before { transition: none; }
+  }
+</style>
+</head>
+<body><div id="ball" role="button" aria-label="Eye"><div id="tab"><svg viewBox="0 0 12 12"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></div></div><script src="eye-ball.js"></script></body>
+</html>

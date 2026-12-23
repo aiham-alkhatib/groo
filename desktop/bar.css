@@ -1,0 +1,73 @@
+/* Option G of the bar lab: the space that is on is a tab
+   cut from the same cloth as the page under it. --cloth is that page's top
+   edge, read by the shell; the fallback is the panel's own --bg. */
+:root {
+  --title: #08090c;
+  --cloth: rgb(11, 13, 16);
+  --ink: #d3dae4;
+  --ink-2: #a3adba;
+  --ink-3: #8a94a2;
+  --glint: 255, 255, 255;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@font-face {
+  font-family: 'Plex';
+  src: url('../ui/fonts/ibm-plex-sans-arabic-latin-500-normal-Cd6jVIg7.woff2') format('woff2');
+  font-weight: 500;
+}
+html { height: 100%; background: var(--title); }
+/* The bar's page lies under the whole window -- the space views are laid on
+   top of it -- and Windows takes a drag region from this page wherever it
+   is, views or not. At the page's full height, every click in the panel was
+   a title-bar click: a press dragged the window, a double press maximised it
+. So the body, and with it the drag region, is the bar's
+   44px (BAR_HEIGHT in main.js) and not a pixel more. */
+body {
+  margin: 0; height: 44px; overflow: hidden; box-sizing: border-box;
+  display: flex; align-items: flex-end;
+  /* Stop short of the window's own buttons, which the system draws on the right. */
+  padding-right: calc(100vw - env(titlebar-area-width, 100vw) + 8px);
+  font: 500 13px/1 'Plex', system-ui, sans-serif; color: var(--ink-3);
+  -webkit-user-select: none; user-select: none;
+  -webkit-app-region: drag;
+}
+.mark { width: 18px; height: 18px; margin: 0 12px 13px 16px; flex: none; fill: none; }
+.mark circle { stroke: var(--ink-2); stroke-width: 1.4; }
+.mark .core { fill: var(--ink); stroke: none; }
+nav { display: flex; gap: 2px; padding-left: 4px; -webkit-app-region: no-drag; }
+button {
+  all: unset; position: relative; cursor: default;
+  padding: 11px 18px 12px; border-radius: 10px 10px 0 0;
+  letter-spacing: .01em; transition: background-color .18s, color .18s;
+}
+button:hover { background: rgba(var(--glint), .03); color: var(--ink); }
+button[aria-current="page"] { background: var(--cloth); color: var(--ink); transition: background-color .6s, color .18s; }
+/* The two small inward curves where the tab meets the page. */
+button[aria-current="page"]::before,
+button[aria-current="page"]::after { content: ''; position: absolute; bottom: 0; width: 10px; height: 10px; }
+button[aria-current="page"]::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--cloth) 10px); }
+button[aria-current="page"]::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--cloth) 10px); }
+button:focus-visible { outline: 1px solid rgba(var(--glint), .35); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { button, button[aria-current="page"] { transition: none; } }
+
+/* The keep-awake eye, the profile and the settings, at the bar's right end (bar.js). */
+#tools { display: flex; gap: 2px; margin: 0 0 6px auto; -webkit-app-region: no-drag; }
+#tools[hidden] { display: none; }
+.tool {
+  position: relative; width: 32px; height: 32px; padding: 0; border-radius: 8px;
+  display: grid; place-items: center; color: var(--ink-3);
+  transition: background-color .15s, color .15s, transform .12s var(--ease-out);
+}
+.tool:hover { background: rgba(var(--glint), .05); color: var(--ink); }
+.tool:active { transform: scale(.94); }
+.tool svg { grid-area: 1 / 1; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* The eye blinks between its two drawings: the open one folds shut, the shut one lets its sleep marks
+   rise once. On is the ink's brightest; refused (on, but Windows said no) is amber. */
+.tool .eye-open, .tool .eye-shut { transition: transform .16s var(--ease-out), opacity .16s; transform-origin: 50% 55%; }
+.tool[data-state="off"] .eye-open,
+.tool:not([data-state="off"]) .eye-shut { transform: scaleY(.1); opacity: 0; }
+.tool[data-state="on"] { color: var(--ink); }
+.tool[data-state="refused"] { color: #e0a050; }
+.tool .z { transition: transform .5s var(--ease-out) .1s, opacity .5s .1s; }
+.tool:not([data-state="off"]) .z { transform: translate(-1px, 2px); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .tool, .tool svg, .tool .z { transition: none; } }
